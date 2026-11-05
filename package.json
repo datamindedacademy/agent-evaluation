@@ -1,0 +1,17 @@
+{
+  "name": "agent-evaluation-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev slides.md --open",
+    "build": "slidev build slides.md",
+    "pdf": "slidev export slides.md --output agent-evaluation.pdf --timeout 60000",
+    "pptx": "slidev export slides.md --format pptx --output agent-evaluation.pptx --timeout 60000"
+  },
+  "devDependencies": {
+    "@iconify-json/ph": "^1.2.2",
+    "@slidev/cli": "^53.0.0",
+    "@slidev/theme-default": "^0.25.0",
+    "playwright-chromium": "^1.64.1"
+  }
+}
