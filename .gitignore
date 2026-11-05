@@ -1,3 +1,10 @@
 .venv/
 __pycache__/
 data/
+node_modules/
+dist/
+*.pdf
+*.pptx
+.slidev/
+source-material/
+wip.md
