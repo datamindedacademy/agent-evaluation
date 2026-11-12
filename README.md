@@ -40,7 +40,7 @@ uv run phoenix serve    # then open http://localhost:6006
 | Exercise | What you do |
 |---|---|
 | [1. Winging it](exercises/exercise1/README.md) | Judge the agent's answers by hand, change one line, judge them all again |
-| [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders, repeat every question, measure a change |
+| [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders against your own verdicts, repeat every question |
 
 Each exercise folder is a complete project: run its commands from inside that folder with `uv run frituur ...`. The database and documents are shared, in `exercises/world/`.
 
