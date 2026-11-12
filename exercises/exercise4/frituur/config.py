@@ -32,6 +32,8 @@ MODEL = os.getenv("LLM_MODEL", "qwen/qwen3-32b")
 PROVIDER = os.getenv("LLM_PROVIDER", "deepinfra").strip()
 MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "10"))
 MAX_TOKENS = int(os.getenv("AGENT_MAX_TOKENS", "4000"))  # per model call
+# All model calls for one question together may send at most this many input tokens.
+MAX_INPUT_TOKENS = int(os.getenv("AGENT_MAX_INPUT_TOKENS", "100000"))
 
 # What day it is in the frituur world. The data stops on 31 October 2026, so it is
 # frozen at Sunday 1 November 2026. In production this would be date.today(); in an

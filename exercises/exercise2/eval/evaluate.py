@@ -3,7 +3,7 @@
 Every attempt ends as one of three outcomes:
 - pass:  the grader accepts the answer
 - fail:  the grader rejects it, or the agent itself broke (too many steps,
-         prompt too long for the model)
+         token budget used up, prompt too long for the model)
 - error: something outside the agent went wrong (network, rate limit, the
          provider being down). Errors are not counted as fails: they say
          nothing about the agent, only about the room it ran in.
@@ -44,7 +44,7 @@ def outcome_of(grading: dict, answer: str, error: str | None) -> tuple[str, str]
             return "fail", "prompt too long for the model"
         return "error", error[:200]
     if answer.startswith("(the agent stopped"):
-        return "fail", "too many steps"
+        return "fail", "token budget used up" if "token budget" in answer else "too many steps"
     g = grade(grading, answer.split(CUT_OFF_NOTE)[0])
     return ("pass" if g.passed else "fail"), g.reason
 

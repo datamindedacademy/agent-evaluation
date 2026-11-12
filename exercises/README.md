@@ -44,6 +44,8 @@ uv run python ../scripts/build_answer_key.py   # every questions.yaml, and the h
 
 Every answer is computed from the database, so the answer keys can't drift from the data. `context/frituur-world-notes.md` has the full list of planted flaws and world facts, with every measurement.
 
+Every question has a token budget of 100,000 input tokens over all its model calls (`AGENT_MAX_INPUT_TOKENS`). An agent that uses it up stops and fails, whatever the model. It's a guard rail against cost, and it doesn't change the qwen3-32b results: there, a month of orders crashes on the 40,960-token context first.
+
 I measured all the numbers below on qwen3-32b via OpenRouter, pinned to DeepInfra (40,960-token context), with 2 repeats, on 2026-11-12. The world's date is frozen at Sunday 1 November 2026 (`config.TODAY`), because the data stops on 31 October.
 
 ## 1. Winging it

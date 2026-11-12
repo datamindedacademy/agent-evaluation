@@ -19,7 +19,7 @@ The agent in `frituur/` is the same as at the start of exercise 1, baseline prom
 | `eval/cli.py` | The `uv run eval ...` commands |
 | `questions.yaml` | The same 15 questions. The `grading` block of each is its answer key |
 
-Every attempt ends as pass, fail or error. An error is something outside the agent (network, rate limit, the provider being down), so it doesn't count as a fail. A prompt that grows too long for the model does count as a fail, because that's the agent's fault.
+Every attempt ends as pass, fail or error. An error is something outside the agent (network, rate limit, the provider being down), so it doesn't count as a fail. A prompt that grows too long for the model does count as a fail, because that's the agent's fault. So does an agent that uses up its token budget (`AGENT_MAX_INPUT_TOKENS`, 100,000 input tokens per question): that's a guard rail against runaway costs.
 
 ## Steps
 

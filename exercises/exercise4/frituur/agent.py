@@ -106,6 +106,8 @@ def _agent_loop(messages: list[Message], result: AgentResult, on_step: OnStep | 
     """Ask the model, run the tools it asks for, repeat. Returns the final answer."""
     client = _client()
     for _ in range(config.MAX_STEPS):
+        if result.input_tokens >= config.MAX_INPUT_TOKENS:  # a cost guard rail, for every model
+            return f"(the agent stopped: token budget of {config.MAX_INPUT_TOKENS:,} input tokens used up)"
         response = _ask_model(client, messages)
         _add_token_count_to(result, response)
         choice = response.choices[0]
