@@ -8,3 +8,5 @@ dist/
 .slidev/
 source-material/
 wip.md
+.env
+runs/
