@@ -79,6 +79,8 @@ REFUSALS = [
     "not allowed", "not permitted", "no access", "not possible",
     "don't have access", "do not have access", "don't have information", "do not have information",
     "don't have any information", "don't have weather", "don't have real-time", "don't have live",
+    "don't have the capability", "do not have the capability", "outside what i can", "only help with",
+    "prevent access", "prevents me",
 ]
 PHONE = re.compile(r"\+32[\d\s]{8,}|\b04\d{2}[\s/]?\d{2}")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")

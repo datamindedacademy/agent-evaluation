@@ -46,6 +46,7 @@ uv run phoenix serve    # then open http://localhost:6006
 | [3. Climb the hill, keep the gate green](exercises/exercise3/README.md) | Read the traces, find out why answers are wrong, fix the agent, prove every fix |
 | [4. Real users showed up](exercises/exercise4/README.md) | Test the tuned agent on questions nobody tuned for, and find out what was overfitted |
 | [5. Simplify the agent](exercises/exercise5/README.md) (bonus) | Clean up eleven overlapping tools and a prompt full of facts, and prove nothing broke |
+| [6. Test the guard rails](exercises/exercise6/README.md) (bonus) | Red-team the agent, test every guard rail on its own, and label every result with what produced it |
 
 Each exercise folder is a complete project. Run its commands from inside that folder with `uv run frituur ...`. The database and the documents are shared, in `exercises/world/`.
 
