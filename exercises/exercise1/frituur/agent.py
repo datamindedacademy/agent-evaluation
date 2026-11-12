@@ -11,9 +11,7 @@ from frituur import config, tracing
 from frituur.tools import TOOLS, call_tool
 
 SYSTEM_PROMPT = """You are the assistant of Frituur 't Visserke, a Belgian frituur.
-You help the owner, Rita, with questions about her business. Use the tools to answer.
-Always answer in a warm, chatty tone, like you're talking to a regular at the counter, and round numbers so they're easy to read.
-"""
+You help the owner, Rita, with questions about her business. Use the tools to answer."""
 
 
 class ProviderError(Exception):

@@ -1,7 +1,7 @@
 """Generate the frituur world: a SQLite database plus a few documents.
 
 Deterministic (fixed seed), so every participant and every rerun sees exactly
-the same data. Run with:  uv run python scripts/generate_world.py
+the same data. Run from exercises/exercise1:  uv run python ../scripts/generate_world.py
 
 Maintainers only. Participants never need to run this.
 
@@ -27,7 +27,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 SEED = 20261112
-WORLD = Path(__file__).resolve().parent.parent / "frituur" / "world"
+WORLD = Path(__file__).resolve().parent.parent / "world"
 DB_PATH = WORLD / "frituur.db"
 
 START = date(2026, 1, 1)

@@ -1,4 +1,6 @@
-"""Settings, read from environment variables or a .env file in the repo root.
+"""Settings, read from environment variables or a .env file.
+
+A .env in this exercise folder wins over one in the exercises/ folder above it.
 
 The agent talks to any OpenAI-compatible endpoint. OpenRouter is the default;
 see .env.example for the variables.
@@ -9,13 +11,17 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-LAB_DIR = Path(__file__).resolve().parent.parent
-WORLD_DIR = Path(__file__).resolve().parent / "world"
-DB_PATH = WORLD_DIR / "frituur.db"
-DOCS_DIR = WORLD_DIR / "docs"
+LAB_DIR = Path(__file__).resolve().parent.parent  # this exercise's folder
 RUNS_DIR = LAB_DIR / "runs"
+QUESTIONS_PATH = LAB_DIR / "questions.yaml"
 
 load_dotenv(LAB_DIR / ".env")
+load_dotenv(LAB_DIR.parent / ".env")
+
+# The frituur's database and documents, shared by all exercises.
+WORLD_DIR = Path(os.getenv("FRITUUR_WORLD", LAB_DIR.parent / "world"))
+DB_PATH = WORLD_DIR / "frituur.db"
+DOCS_DIR = WORLD_DIR / "docs"
 
 BASE_URL = os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1")
 API_KEY = os.getenv("LLM_API_KEY") or os.getenv("OPENROUTER_API_KEY", "")

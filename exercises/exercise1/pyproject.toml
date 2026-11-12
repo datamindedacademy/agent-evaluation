@@ -1,7 +1,7 @@
 [project]
-name = "frituur-lab"
+name = "frituur-exercise1"
 version = "0.1.0"
-description = "Hands-on exercises for the agent-evaluation course: a frituur owner's assistant"
+description = "Agent-evaluation course, exercise 1: winging it"
 requires-python = ">=3.12"
 dependencies = [
     "arize-phoenix>=21.0.0",

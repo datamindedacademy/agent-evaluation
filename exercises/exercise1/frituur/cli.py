@@ -25,7 +25,7 @@ from frituur import config, tracing
 from frituur.agent import Step, run_agent
 
 console = Console()
-DEFAULT_QUESTIONS = config.LAB_DIR / "questions" / "ex1.yaml"
+DEFAULT_QUESTIONS = config.QUESTIONS_PATH
 
 
 def _short(text: str, limit: int = 300) -> str:
