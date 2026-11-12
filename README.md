@@ -21,9 +21,11 @@ Run anything through `uv run`.
 
 ## The exercises
 
-You work on an agent for **Frituur 't Visserke**. Its owner, Rita, asks it questions about her business: prices, allergens, orders, reviews. The agent can read the frituur's database (menu, orders from January to October 2026, reviews, suppliers) and three documents: the house rules, the menu changes and Rita's logbook. In the frituur world, **today is Sunday 1 November 2026**.
+Rita runs Frituur 't Visserke, and the answers she needs are spread over a till, a pile of documents and her own memory. She wants an assistant that she and her staff can ask during a busy shift: what's on the menu and what it costs, now or before the July price increase. When a customer at the counter asks about allergens or whether the fries are vegetarian, the assistant has to get it right, because a wrong answer can make someone sick. On Monday mornings Rita wants the numbers: revenue on a given day, orders through the delivery app, best-selling snacks, the busiest day, and what that delivery app costs her. It also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
 
-Put your API key in `exercises/.env`; every exercise reads it from there:
+The agent reads the frituur's database (menu, orders from January to October 2026, reviews, suppliers and deliveries) and three documents: the house rules, the menu changes and Rita's logbook. In the frituur world, today is always Sunday 1 November 2026.
+
+Put your API key in `exercises/.env`. Every exercise reads it from there:
 
 ```bash
 cd exercises
@@ -41,8 +43,11 @@ uv run phoenix serve    # then open http://localhost:6006
 |---|---|
 | [1. Winging it](exercises/exercise1/README.md) | Judge the agent's answers by hand, change one line, judge them all again |
 | [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders against your own verdicts, repeat every question |
+| [3. Climb the hill, keep the gate green](exercises/exercise3/README.md) | Read the traces, find out why answers are wrong, fix the agent, prove every fix |
+| [4. Real users showed up](exercises/exercise4/README.md) | Test the tuned agent on questions nobody tuned for, and find out what was overfitted |
+| [5. Simplify the agent](exercises/exercise5/README.md) (bonus) | Clean up eleven overlapping tools and a prompt full of facts, and prove nothing broke |
 
-Each exercise folder is a complete project: run its commands from inside that folder with `uv run frituur ...`. The database and documents are shared, in `exercises/world/`.
+Each exercise folder is a complete project. Run its commands from inside that folder with `uv run frituur ...`. The database and the documents are shared, in `exercises/world/`.
 
 ## Working on the slides
 

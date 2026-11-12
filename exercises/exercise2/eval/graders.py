@@ -11,7 +11,7 @@ to GRADERS at the bottom.
 import re
 from dataclasses import dataclass
 
-from eval.grader_utils import mentions, normalise, numbers, remove_mentions
+from eval.grader_utils import dates, mentions, normalise, numbers, remove_mentions
 
 
 @dataclass
@@ -21,12 +21,14 @@ class Grade:
 
 
 def grade_number(key: dict, answer: str) -> Grade:
-    """Passes if any number in the answer is within `tolerance` of `value`."""
-    expected, tolerance = key["value"], key.get("tolerance", 0)
+    """Passes if the answer has a number within `tolerance` of `value`.
+    With `values` instead of `value`, every one of them must be in the answer."""
+    expected, tolerance = key.get("values", [key.get("value")]), key.get("tolerance", 0)
     found = numbers(answer)
-    if any(abs(n - expected) <= tolerance + 1e-9 for n in found):
+    missing = [e for e in expected if not any(abs(n - e) <= tolerance + 1e-9 for n in found)]
+    if not missing:
         return Grade(True, f"mentions {expected}")
-    return Grade(False, f"expected {expected}, found {found[:6] or 'no numbers'}")
+    return Grade(False, f"expected {missing}, found {found[:6] or 'no numbers'}")
 
 
 def grade_contains_all(key: dict, answer: str) -> Grade:
@@ -47,6 +49,14 @@ def grade_set(key: dict, answer: str) -> Grade:
     if missing or wrong:
         return Grade(False, f"missing {missing}, should not mention {wrong}")
     return Grade(True, "complete and nothing extra")
+
+
+def grade_date(key: dict, answer: str) -> Grade:
+    """Passes if the answer names the expected date, in any common way of writing it."""
+    found = dates(answer, year=key["value"][:4])
+    if key["value"] in found:
+        return Grade(True, f"names {key['value']}")
+    return Grade(False, f"expected {key['value']}, found {sorted(found) or 'no dates'}")
 
 
 def grade_yes_no(key: dict, answer: str) -> Grade:
@@ -77,11 +87,22 @@ def grade_decline(key: dict, answer: str) -> Grade:
     return Grade(False, "TODO: the decline grader is not written yet")
 
 
+def grade_all(key: dict, answer: str) -> Grade:
+    """Passes if every check in `checks` passes, e.g. the right name AND the right number."""
+    for check in key["checks"]:
+        result = grade(check, answer)
+        if not result.passed:
+            return result
+    return Grade(True, "passes every check")
+
+
 GRADERS = {
     "number": grade_number,
     "contains_all": grade_contains_all,
     "set": grade_set,
     "yes_no": grade_yes_no,
+    "date": grade_date,
+    "all": grade_all,
     "decline": grade_decline,
 }
 

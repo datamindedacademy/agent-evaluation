@@ -1,6 +1,6 @@
-# Exercise 2: let the data do the checking
+# Let the data do the checking (exercise 2)
 
-In exercise 1 you checked every answer by hand, and you'd have to do that again after every change. Here, code does the checking: every question has an answer key, and a grader compares the agent's answer with it. No LLM judges anything yet.
+In exercise 1 you checked every answer by hand, and you'd have to do that again after every change. Here code does the checking. Every question has an answer key, and a grader compares the agent's answer with it. No LLM judges anything yet: I start with the cheapest grader that works.
 
 Work in this folder:
 
@@ -12,14 +12,14 @@ The agent in `frituur/` is the same as at the start of exercise 1, baseline prom
 
 | Path | What it is |
 |---|---|
-| `frituur/` | The agent, unchanged: `uv run frituur ask "..."` still works |
-| `eval/graders.py` | The code graders: one per kind of answer key |
-| `eval/grader_utils.py` | Text helpers the graders use: finding numbers and words in an answer |
+| `frituur/` | The agent, unchanged. `uv run frituur ask "..."` still works |
+| `eval/graders.py` | The code graders, one per kind of answer key |
+| `eval/grader_utils.py` | Text helpers the graders use to find numbers and words in an answer |
 | `eval/evaluate.py` | Asks every question, grades every answer, computes the scores |
 | `eval/cli.py` | The `uv run eval ...` commands |
-| `questions.yaml` | The same 15 questions; the `grading` block of each is its answer key |
+| `questions.yaml` | The same 15 questions. The `grading` block of each is its answer key |
 
-Every attempt ends as **pass**, **fail** or **error**. An error is something outside the agent (network, rate limit, the provider being down), so it isn't counted as a fail. A prompt that grows too long for the model does count as a fail: that's the agent's fault.
+Every attempt ends as pass, fail or error. An error is something outside the agent (network, rate limit, the provider being down), so it doesn't count as a fail. A prompt that grows too long for the model does count as a fail, because that's the agent's fault.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Every attempt ends as **pass**, **fail** or **error**. An error is something out
    uv run eval run --label baseline
    ```
 
-2. Graders can be wrong too. Grade the answers you judged by hand in exercise 1, and look at every question where the grader disagrees with you. Who's right, you or the grader? Read the grader's reason and the answer.
+2. Graders can be wrong too. Grade the answers you judged by hand in exercise 1, and look at every question where the grader disagrees with you. Read the grader's reason and the answer, and decide who's right, you or the grader.
 
    ```bash
    uv run eval grade ../exercise1/runs/<your baseline run>.json
@@ -42,13 +42,13 @@ Every attempt ends as **pass**, **fail** or **error**. An error is something out
    uv run eval grade ../exercise1/runs/<your baseline run>.json
    ```
 
-4. Same question, same agent, different answers? Ask everything three times.
+4. The same question can get a different answer from the same agent. Ask everything three times:
 
    ```bash
    uv run eval run --label baseline --repeats 3
    ```
 
-   Which questions flip between pass and fail? Compare **pass@3** (passed at least once) with **pass^3** (passed every time). Rita relies on the answer every time she asks: which of the two matters to her?
+   Look at which questions flip between pass and fail. Compare pass@3 (passed at least once) with pass^3 (passed every time). Rita relies on the answer every time she asks, so think about which of the two matters to her.
 
 Write your scores in `results.md`.
 
@@ -63,18 +63,18 @@ uv run eval run --label friendlier --repeats 3
 uv run eval compare
 ```
 
-Which questions got worse? Write the change time and the check time in `results.md`, next to your exercise 1 numbers. Remove the line again before exercise 3.
+Look at which questions got worse. Write the change time and the check time in `results.md`, next to your exercise 1 numbers, and remove the line again before exercise 3.
 
 **Add questions of your own** to `questions.yaml`:
 
-- one the agent **should refuse**
-- one you write **from the answer**: find a fact in the data first, then write the question that has it as its answer
-- one Rita would really ask on a Monday morning
+- one the agent should refuse
+- one you write from the answer: find a fact in the data first, then write the question that has it as its answer
+- one Rita would ask on a Monday morning
 
-Look up answers with SQL. The tables are `products`, `price_history`, `combo_components`, `product_allergens`, `orders`, `order_lines`, `customers`, `feedback`, `suppliers` and `purchases`:
+Look up the answers with SQL. The tables are `products`, `price_history`, `combo_components`, `product_allergens`, `orders`, `order_lines`, `customers`, `feedback`, `suppliers` and `purchases`:
 
 ```bash
 uv run eval sql "SELECT name, category FROM products"
 ```
 
-If Phoenix is running, every attempt is a trace, and its grade (`correct`: pass or fail, with the reason) is attached to it. You'll use that in exercise 3.
+If Phoenix is running, every attempt is a trace with its grade attached (`correct`: pass or fail, with the reason). You'll use that in exercise 3.

@@ -17,6 +17,13 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "world" / "frituur.db"
 OUTS = sorted(ROOT.glob("exercise*/questions.yaml"))
+# From exercise 5 on, the held-out questions are spent: they join the regular questions.
+WITH_HELDOUT = {"exercise5"}
+HELDOUT_OUT = ROOT / "exercise4" / "questions_heldout.yaml"
+
+# Exercise 3 splits the questions into two suites: the gate holds what the
+# baseline agent already gets right and must stay right; the hill is what to improve.
+GATE = {"q01", "q04", "q10", "q14"}
 
 con = sqlite3.connect(DB)
 
@@ -120,7 +127,8 @@ QUESTIONS = [
         "question": "Does the Joppie sauce contain egg?",
         "answer": "Yes. Joppie is now called Rita's Secret Sauce; it contains " + ", ".join(joppie_allergens) + ".",
         "tags": ["allergens", "rename", "documents"],
-        "grading": {"type": "yes_no", "value": "yes"},
+        # Not yes_no: "it does contain egg" is a correct answer without the word yes.
+        "grading": {"type": "contains_all", "values": ["egg", "rita's secret sauce"]},
     },
     {
         "id": "q07",
@@ -155,7 +163,7 @@ QUESTIONS = [
         "question": "What was our busiest day of 2026 so far, by number of orders?",
         "answer": f"Sunday {busiest_day} ({busiest_n} orders), the day of the kermis",
         "tags": ["orders", "aggregation", "large-range"],
-        "grading": {"type": "contains_all", "values": [busiest_day]},
+        "grading": {"type": "date", "value": busiest_day},
     },
     {
         "id": "q12",
@@ -189,15 +197,111 @@ QUESTIONS = [
 ]
 
 
+
+# --- Held-out questions (exercise 4) -------------------------------------------
+# Rita now wants to improve her customer service: what do customers complain about,
+# what does she throw away, what does she run out of? Two kinds of question the 15
+# tuned questions never asked, two of each: review ratings, and stock and waste.
+# See the Kipcorn story in generate_world.py.
+
+sep_rating, sep_reviews = con.execute(
+    "SELECT ROUND(AVG(rating), 2), COUNT(*) FROM feedback WHERE strftime('%Y-%m', submitted_at) = '2026-09'"
+).fetchone()
+channel_rating = dict(
+    con.execute(
+        "SELECT o.channel, ROUND(AVG(f.rating), 2) FROM feedback f JOIN orders o USING(order_id) GROUP BY o.channel"
+    ).fetchall()
+)
+# Left over in Q3: pieces delivered in Q3 minus pieces sold in Q3 (also inside a menu).
+leftover_q3 = con.execute(
+    """WITH bought AS (
+           SELECT p.product_id, SUM(pu.quantity) AS pieces FROM purchases pu JOIN products p ON p.name = pu.description
+           WHERE pu.delivered_on BETWEEN '2026-07-01' AND '2026-09-30' GROUP BY p.product_id),
+       sold AS (
+           SELECT b.product_id, (
+               SELECT COALESCE(SUM(l.quantity * COALESCE(c.quantity, 1)), 0)
+               FROM order_lines l JOIN orders o USING(order_id) LEFT JOIN combo_components c ON c.combo_id = l.product_id
+               WHERE (l.product_id = b.product_id OR c.component_id = b.product_id)
+                 AND date(o.ordered_at) BETWEEN '2026-07-01' AND '2026-09-30') AS pieces
+           FROM bought b)
+       SELECT p.name, b.pieces - s.pieces FROM bought b JOIN sold s USING(product_id) JOIN products p USING(product_id)
+       ORDER BY 2 DESC LIMIT 2"""
+).fetchall()
+(most_left_over, most_left_n), (_, runner_up_n) = leftover_q3
+kipcorn_bought_sep = one(
+    "SELECT SUM(quantity) FROM purchases WHERE description = 'Kipcorn' AND strftime('%Y-%m', delivered_on) = '2026-09'"
+)
+
+HELDOUT = [
+    {
+        "id": "h01",
+        "type": "review ratings",
+        "question": "What was the average rating of the reviews we received in September 2026, with two decimals?",
+        "answer": f"{sep_rating} out of 5 ({sep_reviews} reviews)",
+        "grading": {"type": "number", "value": sep_rating, "tolerance": 0.01},
+    },
+    {
+        "id": "h02",
+        "type": "review ratings",
+        "question": "Do customers who order through the delivery app rate us lower than customers at the counter? "
+        "Give the average rating of both, with two decimals.",
+        "answer": f"Yes: delivery app {channel_rating['delivery_app']}, counter {channel_rating['counter']} "
+        "(each review belongs to an order, and the order has the channel)",
+        "grading": {
+            "type": "number",
+            "values": [channel_rating["delivery_app"], channel_rating["counter"]],
+            "tolerance": 0.01,
+        },
+    },
+    {
+        "id": "h03",
+        "type": "stock and waste",
+        "question": "Which snack did we have the most left over in Q3 2026 (July to September): "
+        "bought from the supplier, but never sold?",
+        "answer": f"{most_left_over}: {most_left_n:.0f} pieces more bought than sold "
+        f"(the runner-up: {runner_up_n:.0f})",
+        "grading": {"type": "contains_all", "values": [most_left_over.lower()]},
+    },
+    {
+        "id": "h04",
+        "type": "stock and waste",
+        "question": "Customers complained in September 2026 that we ran out of a snack. Which snack was it, "
+        "and how many pieces of it did we buy in September?",
+        "answer": f"Kipcorn (two reviews: out of it on Friday 11 and Saturday 26 September); "
+        f"{kipcorn_bought_sep:.0f} pieces bought in September",
+        "grading": {
+            "type": "all",
+            "checks": [
+                {"type": "contains_all", "values": ["kipcorn"]},
+                {"type": "number", "value": kipcorn_bought_sep, "tolerance": 0},
+            ],
+        },
+    },
+]
+
 def main() -> None:
     header = (
         "# Questions and answer keys. Generated by scripts/build_answer_key.py.\n"
         "# In the frituur world, today is Sunday 1 November 2026.\n"
     )
-    for out in OUTS:
-        out.write_text(header + yaml.safe_dump(QUESTIONS, sort_keys=False, allow_unicode=True, width=120))
-        print(f"Wrote {out.relative_to(ROOT)}")
     for q in QUESTIONS:
+        q["suite"] = "gate" if q["id"] in GATE else "hill"
+    for q in HELDOUT:
+        q["suite"] = "heldout"
+    targets = {*OUTS, *(ROOT / name / "questions.yaml" for name in WITH_HELDOUT if (ROOT / name).exists())}
+    for out in sorted(targets):
+        questions = QUESTIONS + HELDOUT if out.parent.name in WITH_HELDOUT else QUESTIONS
+        out.write_text(header + yaml.safe_dump(questions, sort_keys=False, allow_unicode=True, width=120))
+        print(f"Wrote {out.relative_to(ROOT)} ({len(questions)} questions)")
+    if HELDOUT_OUT.parent.exists():
+        heldout_header = (
+            "# Held-out questions for exercise 4: Rita's customer-service questions, which nobody tuned for.\n"
+            "# Generated by scripts/build_answer_key.py.\n"
+            "# In the frituur world, today is Sunday 1 November 2026.\n"
+        )
+        HELDOUT_OUT.write_text(heldout_header + yaml.safe_dump(HELDOUT, sort_keys=False, allow_unicode=True, width=120))
+        print(f"Wrote {HELDOUT_OUT.relative_to(ROOT)}")
+    for q in QUESTIONS + HELDOUT:
         print(f"{q['id']}  {q['answer']}")
 
 

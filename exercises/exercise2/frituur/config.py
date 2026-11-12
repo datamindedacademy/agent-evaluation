@@ -7,6 +7,7 @@ see .env.example for the variables.
 """
 
 import os
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -31,6 +32,11 @@ MODEL = os.getenv("LLM_MODEL", "qwen/qwen3-32b")
 PROVIDER = os.getenv("LLM_PROVIDER", "deepinfra").strip()
 MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "10"))
 MAX_TOKENS = int(os.getenv("AGENT_MAX_TOKENS", "4000"))  # per model call
+
+# What day it is in the frituur world. The data stops on 31 October 2026, so it is
+# frozen at Sunday 1 November 2026. In production this would be date.today(); in an
+# eval you freeze it, or "last Tuesday" means a different day every time you run.
+TODAY = date.fromisoformat(os.getenv("FRITUUR_TODAY", "2026-11-01"))
 
 TRACING = os.getenv("TRACING", "on").lower() not in ("off", "0", "false")
 PHOENIX_URL = os.getenv("PHOENIX_URL", "http://localhost:6006").rstrip("/")

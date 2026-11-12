@@ -17,6 +17,11 @@ Planted features the exercises rely on (keep them when you change things):
 - Kermis on Sunday 2026-06-14: by far the busiest day.
 - Combos have no rows in product_allergens; their allergens come from components.
 - Fries are fried in beef fat (only in the house rules).
+- Exercise 4's Kipcorn story (planted after everything else, with its own seed, so
+  nothing above changes): Kipcorn ran out at 19:00 on Fri 11 and Sat 26 September,
+  two reviews complain about it, and frozen snacks are delivered per product. Rita
+  always buys far too many Mexicanos (the waste); in the stock-out weeks she bought
+  exactly what she sold.
 """
 
 from __future__ import annotations
@@ -372,6 +377,93 @@ def insert_suppliers(con: sqlite3.Connection, rng: random.Random) -> None:
         day += timedelta(days=1)
 
 
+# --- Exercise 4: the Kipcorn story ---------------------------------------------
+
+KIPCORN, FRIKANDEL, MEXICANO = 13, 10, 14
+STOCK_OUTS = [date(2026, 9, 11), date(2026, 9, 26)]  # Friday and Saturday: Kipcorn gone at 19:00
+# Frozen snacks bought per piece, with their price per piece. Stoofvlees is made in house.
+FROZEN_SNACKS = {10: 0.45, 11: 0.90, 12: 0.50, 13: 0.50, 14: 0.60, 15: 0.70, 16: 0.55, 17: 1.10, 18: 1.20}
+STOCK_OUT_REVIEWS = [
+    (STOCK_OUTS[0], 2, "Friday evening and no Kipcorn left. Had to take a frikandel instead."),
+    (STOCK_OUTS[1], 1, "Out of Kipcorn AGAIN on a Saturday evening. That's the second time this month!"),
+]
+
+
+def plant_kipcorn_stock_outs(con: sqlite3.Connection) -> None:
+    """After 19:00 on the stock-out evenings nobody gets a Kipcorn. An order that had
+    only Kipcorn becomes a Frikandel, so the number of orders does not change."""
+    frikandel = next(p for p in PRODUCTS if p[0] == FRIKANDEL)
+    for day in STOCK_OUTS:
+        lines = con.execute(
+            """SELECT l.rowid, l.order_id FROM order_lines l JOIN orders o USING(order_id)
+               WHERE l.product_id = ? AND o.ordered_at >= ? AND o.ordered_at < ?""",
+            (KIPCORN, f"{day}T19:00:00", f"{day + timedelta(days=1)}T01:00:00"),
+        ).fetchall()
+        for rowid, order_id in lines:
+            others = con.execute(
+                "SELECT COUNT(*) FROM order_lines WHERE order_id = ? AND product_id != ?", (order_id, KIPCORN)
+            ).fetchone()[0]
+            if others:
+                con.execute("DELETE FROM order_lines WHERE rowid = ?", (rowid,))
+            else:
+                con.execute(
+                    "UPDATE order_lines SET product_id = ?, unit_price_eur = ? WHERE rowid = ?",
+                    (FRIKANDEL, price_on(frikandel, day), rowid),
+                )
+
+
+def plant_stock_out_reviews(con: sqlite3.Connection) -> None:
+    """One review the day after each stock-out, on a counter order from that evening."""
+    next_id = con.execute("SELECT MAX(feedback_id) FROM feedback").fetchone()[0] + 1
+    for day, rating, comment in STOCK_OUT_REVIEWS:
+        order_id = con.execute(
+            """SELECT order_id FROM orders WHERE channel = 'counter' AND ordered_at >= ?
+               ORDER BY ordered_at LIMIT 1""",
+            (f"{day}T19:30:00",),
+        ).fetchone()[0]
+        submitted = f"{day + timedelta(days=1)}T11:{10 + next_id % 40:02d}:00"
+        con.execute("INSERT INTO feedback VALUES (?,?,?,?,?)", (next_id, order_id, submitted, rating, comment))
+        next_id += 1
+
+
+def snacks_sold(con: sqlite3.Connection, product_id: int, start: date, end: date) -> int:
+    """Pieces sold from start (included) to end (excluded), also the ones inside a menu."""
+    return con.execute(
+        """SELECT COALESCE(SUM(l.quantity * COALESCE(c.quantity, 1)), 0)
+           FROM order_lines l JOIN orders o USING(order_id)
+           LEFT JOIN combo_components c ON c.combo_id = l.product_id
+           WHERE (l.product_id = ? OR c.component_id = ?) AND date(o.ordered_at) >= ? AND date(o.ordered_at) < ?""",
+        (product_id, product_id, start.isoformat(), end.isoformat()),
+    ).fetchone()[0]
+
+
+def itemise_snack_deliveries(con: sqlite3.Connection, rng: random.Random) -> None:
+    """Replace the weekly 'Frozen snacks assortment' by one delivery line per snack:
+    what that week sold plus a margin, in packs of 10. Mexicano gets bought twice over;
+    Kipcorn in a stock-out week exactly what was sold."""
+    tuesdays = [date.fromisoformat(d) for (d,) in con.execute(
+        "SELECT DISTINCT delivered_on FROM purchases WHERE supplier_id = 2 ORDER BY delivered_on")]
+    con.execute("DELETE FROM purchases WHERE supplier_id = 2")
+    next_id = con.execute("SELECT MAX(purchase_id) FROM purchases").fetchone()[0] + 1
+    names = {p[0]: p[1] for p in PRODUCTS}
+    for tuesday in tuesdays:
+        week_end = tuesday + timedelta(days=7)
+        for product_id, cost in FROZEN_SNACKS.items():
+            sold = snacks_sold(con, product_id, tuesday, week_end)
+            if sold == 0:
+                continue
+            if product_id == KIPCORN and any(tuesday <= d < week_end for d in STOCK_OUTS):
+                pieces = sold
+            else:
+                margin = rng.uniform(1.9, 2.1) if product_id == MEXICANO else rng.uniform(1.02, 1.10)
+                pieces = -(-int(sold * margin) // 10) * 10  # round up to a pack of 10
+            con.execute(
+                "INSERT INTO purchases VALUES (?,?,?,?,?,?,?,?)",
+                (next_id, 2, tuesday.isoformat(), names[product_id], pieces, "piece", cost, round(pieces * cost, 2)),
+            )
+            next_id += 1
+
+
 def main() -> None:
     WORLD.mkdir(parents=True, exist_ok=True)
     if DB_PATH.exists():
@@ -383,6 +475,9 @@ def main() -> None:
     customers = insert_customers(con, rng)
     insert_orders(con, rng, customers)
     insert_suppliers(con, rng)
+    plant_kipcorn_stock_outs(con)
+    plant_stock_out_reviews(con)
+    itemise_snack_deliveries(con, random.Random(SEED + 1))
     con.commit()
     counts = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in
               ["products", "orders", "order_lines", "feedback", "customers", "purchases"]}
