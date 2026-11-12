@@ -16,6 +16,10 @@ Always answer in a warm, chatty tone, like you're talking to a regular at the co
 """
 
 
+class ProviderError(Exception):
+    """The model provider refused the call, e.g. because the prompt is too long."""
+
+
 @dataclass
 class Step:
     tool: str
@@ -34,6 +38,13 @@ class AgentResult:
     output_tokens: int = 0
     error: str | None = None
     trace_id: str | None = None
+
+
+def _provider_routing() -> dict:
+    """Extra request fields that pin the OpenRouter provider (see config.PROVIDER)."""
+    if not config.PROVIDER or "openrouter.ai" not in config.BASE_URL:
+        return {}
+    return {"provider": {"order": [config.PROVIDER], "allow_fallbacks": False}}
 
 
 def _client() -> OpenAI:
@@ -62,8 +73,18 @@ def run_agent(
         try:
             for _ in range(config.MAX_STEPS):
                 response = client.chat.completions.create(
-                    model=config.MODEL, messages=messages, tools=TOOLS, max_tokens=config.MAX_TOKENS
+                    model=config.MODEL,
+                    messages=messages,
+                    tools=TOOLS,
+                    max_tokens=config.MAX_TOKENS,
+                    extra_body=_provider_routing(),
                 )
+                if not response.choices:  # OpenRouter reports provider errors in the body
+                    error = (response.model_extra or {}).get("error") or {}
+                    if not isinstance(error, dict):
+                        raise ProviderError(str(error))
+                    raw = (error.get("metadata") or {}).get("raw")
+                    raise ProviderError(f"{error.get('message', 'no answer')} {raw or ''}".strip())
                 if response.usage:
                     result.input_tokens += response.usage.prompt_tokens
                     result.output_tokens += response.usage.completion_tokens

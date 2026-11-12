@@ -93,6 +93,7 @@ def cmd_run(args: argparse.Namespace) -> None:
         "label": args.label,
         "phoenix_session": tracing.session_url(run_id) if traced else None,
         "model": config.MODEL,
+        "provider": config.PROVIDER,
         "started_at": started.isoformat(timespec="seconds"),
         "run_seconds": round((datetime.now() - started).total_seconds(), 1),
         "questions_file": str(Path(args.questions)),
