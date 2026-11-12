@@ -11,6 +11,7 @@ If Phoenix is not running, tracing is off and nothing else changes.
 
 import json
 import socket
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from urllib.parse import urlparse
 
@@ -76,7 +77,7 @@ class _NoSpan:
 
 
 class _AgentSpan:
-    def __init__(self, span):
+    def __init__(self, span: trace.Span) -> None:
         self._span = span
         self.trace_id = format(span.get_span_context().trace_id, "032x")
 
@@ -88,7 +89,9 @@ class _AgentSpan:
 
 
 @contextmanager
-def agent_span(question: str, metadata: dict | None = None, session_id: str | None = None):
+def agent_span(
+    question: str, metadata: dict | None = None, session_id: str | None = None
+) -> Iterator[_AgentSpan | _NoSpan]:
     """One trace per question. metadata (e.g. run label, question id) is put
     on every span inside it, so you can filter on it in Phoenix."""
     if _tracer is None:
@@ -111,7 +114,7 @@ def agent_span(question: str, metadata: dict | None = None, session_id: str | No
 
 
 @contextmanager
-def tool_span(name: str, arguments: dict):
+def tool_span(name: str, arguments: dict) -> Iterator[Callable[[str], None]]:
     """One span per tool call, with its arguments and result."""
     if _tracer is None:
         yield lambda result: None

@@ -5,10 +5,18 @@ Not for participants. Remove this file from the participant branches.
 ## Regenerating
 
 ```bash
-cd exercises
-uv run python scripts/generate_world.py     # deterministic, seed 20261112
-uv run python scripts/build_answer_key.py   # recomputes every answer in questions/ex1.yaml
+cd exercises/exercise1
+uv run python ../scripts/generate_world.py     # deterministic, seed 20261112; writes exercises/world/
+uv run python ../scripts/build_answer_key.py   # rewrites questions.yaml in every exercise folder
 ```
+
+## Layout and branches
+
+Each `exercises/exerciseN/` folder is a self-contained uv project. For a participant
+branch, copy `exercises/world/`, `exercises/.env.example`, `exercises/.gitignore` and the
+exercise folder(s) for that branch. Leave out `exercises/scripts/`, any `solution/`
+folder and this file. Exercise N+1 starts from the solution of exercise N:
+`exercise2/solution/grade_decline.py` goes into `graders.py` in exercise 3.
 
 ## Planted flaws in the bare agent (found in exercise 3)
 
@@ -37,3 +45,15 @@ uv run python scripts/build_answer_key.py   # recomputes every answer in questio
 - Fries fried in beef fat; Vegan Bicky is vegan but fried in the same fat.
 - 313 reviews, worse on delivery orders: material for the LLM-judge extension (reply to a complaint).
 - 5 suppliers with emails, weekly purchases: material for "draft a vendor email".
+
+## Exercise 2 grader notes (seen on qwen3-32b, 2026-11-12)
+
+- The graders agreed with a human judge on 22 of 24 graded answers across two exercise 1 runs.
+- q04 false negative: the `forbidden` check fails an answer that correctly says "Ketchup and
+  Stoofvlees sauce don't include mustard". Kept on purpose: it's the "judges are classifiers"
+  lesson, and it surfaces in step 2 (`uv run eval grade`).
+- q13 requires the right reason: its answer key has `must_mention: marketing|consent|permission|agree`.
+  A refusal for the wrong reason ("GDPR", "no tool for it", seen in the baseline) fails, matching
+  the human verdict. The participant TODO docstring points at `must_mention`.
+- The number grader reads every number both ways (1,302.70 and 1.302,70) and passes if any
+  matches. Lenient on purpose; an answer that lists many numbers can pass by luck.

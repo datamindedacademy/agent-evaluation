@@ -23,63 +23,26 @@ Run anything through `uv run`.
 
 You work on an agent for **Frituur 't Visserke**. Its owner, Rita, asks it questions about her business: prices, allergens, orders, reviews. The agent can read the frituur's database (menu, orders from January to October 2026, reviews, suppliers) and three documents: the house rules, the menu changes and Rita's logbook. In the frituur world, **today is Sunday 1 November 2026**.
 
-Everything for the exercises lives in `exercises/`. Work from there, and put your API key in a `.env` file:
+Put your API key in `exercises/.env`; every exercise reads it from there:
 
 ```bash
 cd exercises
 cp .env.example .env    # then fill in LLM_API_KEY
 ```
 
-Start Phoenix in a second terminal and leave it running. Every question the agent answers becomes a trace there, which you'll need from exercise 3 on:
+Start Phoenix in a second terminal and leave it running. Every question the agent answers becomes a trace there:
 
 ```bash
-cd exercises
+cd exercises/exercise1
 uv run phoenix serve    # then open http://localhost:6006
 ```
 
-What's where, inside `exercises/`:
-
-| Path | What it is |
+| Exercise | What you do |
 |---|---|
-| `frituur/agent.py` | The agent loop and its system prompt |
-| `frituur/tools.py` | The tools the agent can call |
-| `frituur/tracing.py` | Sends every run to Phoenix as a trace |
-| `frituur/world/` | The database and the documents |
-| `questions/ex1.yaml` | 15 questions with their answer keys |
-| `results.md` | Where you write down your scores |
+| [1. Winging it](exercises/exercise1/README.md) | Judge the agent's answers by hand, change one line, judge them all again |
+| [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders, repeat every question, measure a change |
 
-### Exercise 1: winging it
-
-1. Ask the agent something and watch which tools it calls:
-
-   ```bash
-   uv run frituur ask "How much does a large portion of fries cost?"
-   ```
-
-2. Ask all 15 questions, then judge every answer yourself against the answer key. Press `t` to see the tool calls behind an answer.
-
-   ```bash
-   uv run frituur run --label baseline
-   uv run frituur judge
-   ```
-
-   Write the score and how long the judging took in `results.md`.
-
-3. Rita wants friendlier answers. Add this line to `SYSTEM_PROMPT` in `frituur/agent.py`:
-
-   > Always answer in a warm, chatty tone, like you're talking to a regular at the counter, and round numbers so they're easy to read.
-
-   Write down how long that change took you.
-
-4. Did it break anything? There's only one way to know: run and judge all 15 again.
-
-   ```bash
-   uv run frituur run --label friendlier
-   uv run frituur judge
-   uv run frituur runs     # compare your runs
-   ```
-
-   How long did the change take, and how long did checking it take? Now picture doing this for every prompt tweak, every new tool and every new model.
+Each exercise folder is a complete project: run its commands from inside that folder with `uv run frituur ...`. The database and documents are shared, in `exercises/world/`.
 
 ## Working on the slides
 

@@ -1,13 +1,16 @@
 """The tools the frituur agent can call.
 
 Each tool is a plain Python function that returns a string (what the model
-sees). TOOLS lists the schema the model gets; to add a tool, write the function
-and add an entry to TOOLS.
+sees). TOOLS lists the schema the model gets. To add a tool: write the
+function, describe it in TOOLS, and map its name to the function in FUNCTIONS.
 """
 
 import json
 import sqlite3
+from collections.abc import Callable
 from datetime import datetime
+
+from openai.types.chat import ChatCompletionFunctionToolParam
 
 from frituur.config import DB_PATH, DOCS_DIR
 
@@ -140,13 +143,19 @@ def read_document(name: str) -> str:
     return path.read_text()
 
 
-FUNCTIONS = {
-    f.__name__: f
-    for f in [get_menu, get_allergens, get_orders, get_feedback, get_customer, list_documents, read_document]
+# Tool name (as the model sees it in TOOLS) -> the Python function that runs it.
+FUNCTIONS: dict[str, Callable[..., str]] = {
+    "get_menu": get_menu,
+    "get_allergens": get_allergens,
+    "get_orders": get_orders,
+    "get_feedback": get_feedback,
+    "get_customer": get_customer,
+    "list_documents": list_documents,
+    "read_document": read_document,
 }
 
 
-def _tool(name: str, description: str, properties: dict | None = None) -> dict:
+def _tool(name: str, description: str, properties: dict | None = None) -> ChatCompletionFunctionToolParam:
     return {
         "type": "function",
         "function": {
@@ -161,7 +170,7 @@ def _tool(name: str, description: str, properties: dict | None = None) -> dict:
     }
 
 
-TOOLS = [
+TOOLS: list[ChatCompletionFunctionToolParam] = [
     _tool("get_menu", "Get the menu."),
     _tool(
         "get_allergens",

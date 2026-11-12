@@ -6,7 +6,7 @@
   },
   "forwardPorts": [6006],
   "portsAttributes": { "6006": { "label": "Phoenix" } },
-  "postCreateCommand": "uv sync && uv sync --directory exercises",
+  "postCreateCommand": "uv sync && for d in exercises/exercise*/; do uv sync --directory \"$d\"; done",
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python", "ms-toolsai.jupyter", "charliermarsh.ruff"]
