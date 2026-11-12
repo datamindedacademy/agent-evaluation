@@ -15,7 +15,7 @@ uv run python ../scripts/build_answer_key.py   # rewrites questions.yaml in ever
 Each `exercises/exerciseN/` folder is a self-contained uv project. For a participant
 branch, copy `exercises/world/`, `exercises/.env.example` and the
 exercise folder(s) for that branch. Leave out `exercises/scripts/`, any `solution/`
-folder and this file. Exercise N+1 starts from the solution of exercise N:
+folder, the trainer guide `exercises/README.md` and this file. Exercise N+1 starts from the solution of exercise N:
 `exercise2/solution/grade_decline.py` goes into `graders.py` in exercise 3.
 
 ## Planted flaws in the bare agent (found in exercise 3)
