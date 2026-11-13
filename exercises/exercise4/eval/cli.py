@@ -14,6 +14,7 @@ from rich.console import Console
 from rich.table import Table
 
 from eval import evaluate
+from eval.graders import grade
 from frituur import config, tracing
 
 console = Console()
@@ -144,6 +145,31 @@ def cmd_sql(args: argparse.Namespace) -> None:
     console.print(table)
 
 
+def cmd_judge_check(args: argparse.Namespace) -> None:
+    """Grade replies you labelled by hand with the code grader and the LLM judge, and count agreement."""
+    import yaml
+    from rich.markup import escape
+
+    question = next(q for q in evaluate.load_questions(args.questions) if q["id"] == args.question)
+    labelled = yaml.safe_load(Path(args.replies).read_text())
+    table = Table("reply", "you", "code grader", "LLM judge", "judge's reason")
+    agree = {"code grader": 0, "LLM judge": 0}
+    for item in labelled:
+        code = "pass" if grade(question["code_grading"], item["reply"]).passed else "fail"
+        verdict = grade(question["grading"], item["reply"])
+        judge = "pass" if verdict.passed else "fail"
+        agree["code grader"] += code == item["human"]
+        agree["LLM judge"] += judge == item["human"]
+
+        def mark(v: str) -> str:
+            return v if v == item["human"] else f"[bold red]{v}[/]"
+
+        table.add_row(escape(_short(item["reply"], 45)), item["human"], mark(code), mark(judge), escape(_short(verdict.reason, 50)))
+    console.print(table)
+    for name, n in agree.items():
+        console.print(f"{name:>12} agrees with you on [bold]{n}/{len(labelled)}[/] replies")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="eval", description="Evaluate the frituur agent.")
     sub = parser.add_subparsers(required=True)
@@ -167,6 +193,12 @@ def main() -> None:
     grade_cmd.add_argument("run", help="A run file from exercise 1, e.g. ../exercise1/runs/<run>.json")
     grade_cmd.add_argument("--questions", default=questions)
     grade_cmd.set_defaults(func=cmd_grade)
+
+    jc = sub.add_parser("judge-check", help="Check a grader against replies you labelled by hand.")
+    jc.add_argument("--questions", default=str(config.LAB_DIR / "questions_bonus.yaml"))
+    jc.add_argument("--question", default="b01")
+    jc.add_argument("--replies", default=str(config.LAB_DIR / "judge_check.yaml"))
+    jc.set_defaults(func=cmd_judge_check)
 
     sql = sub.add_parser("sql", help="Run a read-only SQL query on the frituur database.")
     sql.add_argument("query")

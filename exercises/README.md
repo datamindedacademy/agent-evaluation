@@ -33,6 +33,7 @@ Each `exerciseN/` folder is a complete uv project with its own copy of the agent
 | `exerciseN/` | One exercise | yes, from that exercise's branch on |
 | `exerciseN/solution/` | Reference solution | no |
 | `exercise4/questions_heldout.yaml` | The held-out questions | only from the exercise 4 branch on |
+| `exercise4/questions_bonus.yaml`, `judge_check.yaml` | The LLM-judge bonus: the reply question and seven hand-labelled replies | from the exercise 4 branch on |
 | `scripts/` | Generator for the world and the answer keys | no |
 | `README.md` (this file) | Trainer guide | no |
 
@@ -154,6 +155,12 @@ The inherited agent scores 0/8 on the held-out questions:
 - Two prompt lines say which tool answers what.
 
 It scores 93% on the tuned questions and 7/8 on the held-out ones. Its one h04 miss is good material. It only looked at the September stock balance, saw no snack at zero and said "we did not run out of anything". A monthly total hides one evening's stock-out, and the complaint was in the reviews it never read.
+
+### Bonus: grade a reply with an LLM judge
+
+Rita asks for a public reply to the Kipcorn complaint (`questions_bonus.yaml`, b01). There's no exact answer, so this is where the LLM judge from slides 51-54 comes in. The code grader (`code_grading`: mentions "sorry" and "Kipcorn") agrees with my hand labels on 3 of 7 replies in `judge_check.yaml`: it passes a sarcastic "sorry not sorry", a promise of free Kipcorn and a reply that posts the customer's phone number, and it fails a good reply that says "we apologise". The LLM judge (`eval/judge.py`, one yes/no question per criterion, temperature 0, same model as the agent) agrees on 7 of 7, twice in a row.
+
+The inherited agent's own replies fail 3 out of 3, each one worth showing. One never looked up the review and invented a discount code ("20% off with code KIPCORN20"), which the code grader would pass. One promised a free Kipcorn that Rita never approved. One couldn't find the review at all, because `get_feedback` drops the end date. The judge's reasons point at each of these.
 
 ## 5. Simplify the agent (bonus)
 

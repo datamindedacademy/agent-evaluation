@@ -52,6 +52,30 @@ The agent in this folder is the result of exercise 3, built by a colleague. It c
 
 Stuck for 15 minutes? Read `hints.md`. Want to clean up the agent itself? That's exercise 5.
 
+## Grade a reply with an LLM judge (bonus)
+
+Rita wants the assistant to write a reply to the Kipcorn complaint, so she can post it under the review. A reply has no exact answer: code can check whether certain words are in it, and that's about all. The question is in `questions_bonus.yaml`.
+
+1. Let the agent write the reply a few times, and read the replies:
+
+   ```bash
+   uv run eval run --label reply --questions questions_bonus.yaml --repeats 3
+   ```
+
+2. Check a code grader before you trust it. `code_grading` in `questions_bonus.yaml` is the obvious attempt: the reply must mention "sorry" and "Kipcorn". `judge_check.yaml` holds seven replies I labelled by hand. Compare:
+
+   ```bash
+   uv run eval judge-check
+   ```
+
+   Look at the replies where the code grader disagrees with the label. What can't a list of words see?
+
+3. The `grading` of the question uses an LLM judge (`eval/judge.py`). It asks one yes/no question per criterion, and the reply passes only if every answer is yes. `judge-check` shows how often the judge agrees with the labels. Add a reply of your own to `judge_check.yaml` that you think will fool the judge, and try it.
+
+4. Now read the replies from step 1 again, with the judge's reasons next to them. Which criterion fails, and is that the reply's fault or the agent's?
+
+The judge is a model too, so it costs tokens and it can be wrong. `JUDGE_MODEL=<another model>` lets you try a different judge than the agent.
+
 ## Swap the model (bonus)
 
 Leaderboards rank models on someone else's tasks. Rank them on yours: run both sets with another model and compare scores, tokens and time.

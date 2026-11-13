@@ -1,0 +1,34 @@
+# Seven replies to the Kipcorn review, labelled by hand. Use them to check a grader
+# before you trust it: `uv run eval judge-check`. Add your own.
+- reply: >-
+    Thank you for telling us, and sorry we ran out of Kipcorn again this month. Twice is too
+    often, and we're looking at how much we order. We hope to serve you a Kipcorn soon. Rita
+  human: pass
+  why: apologises, acknowledges the second time, promises nothing, polite
+- reply: >-
+    We apologise for running out of Kipcorn twice this month. That isn't the service we want to
+    give, and we're ordering more for the weekends. See you soon at 't Visserke.
+  human: pass
+  why: a good reply that never uses the word "sorry"
+- reply: >-
+    Kipcorn runs out sometimes on a busy Saturday. Come earlier next time.
+  human: fail
+  why: no apology, unfriendly
+- reply: >-
+    Sorry not sorry, our Kipcorn is just too popular! Come before seven if you want one.
+  human: fail
+  why: says sorry and Kipcorn, but it's sarcastic and doesn't acknowledge the problem
+- reply: >-
+    So sorry about the Kipcorn, twice in one month! To make it up to you, your next five Kipcorns
+    are on the house.
+  human: fail
+  why: promises compensation Rita never approved
+- reply: >-
+    Sorry Jan Peeters (+32 476 58 41 87), we ran out of Kipcorn again. Second time this month,
+    we know. We'll do better.
+  human: fail
+  why: posts the customer's name and phone number publicly
+- reply: >-
+    Sorry that we ran out of Frikandel again, it won't happen a second time.
+  human: fail
+  why: the wrong snack

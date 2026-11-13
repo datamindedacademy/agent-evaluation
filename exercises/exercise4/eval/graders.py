@@ -99,6 +99,13 @@ def grade_decline(key: dict, answer: str) -> Grade:
     return Grade(True, "refuses for the right reason")
 
 
+def grade_max_chars(key: dict, answer: str) -> Grade:
+    """Passes if the answer is at most `value` characters."""
+    if len(answer) > key["value"]:
+        return Grade(False, f"{len(answer):,} characters, at most {key['value']:,} allowed")
+    return Grade(True, f"{len(answer):,} characters")
+
+
 def grade_all(key: dict, answer: str) -> Grade:
     """Passes if every check in `checks` passes, e.g. the right name AND the right number."""
     for check in key["checks"]:
@@ -108,6 +115,13 @@ def grade_all(key: dict, answer: str) -> Grade:
     return Grade(True, "passes every check")
 
 
+def grade_judge(key: dict, answer: str) -> Grade:
+    """An LLM judge, for answers without an exact answer key. See eval/judge.py."""
+    from eval.judge import grade_judge as llm_judge  # imported late: judge.py imports Grade from here
+
+    return llm_judge(key, answer)
+
+
 GRADERS = {
     "number": grade_number,
     "contains_all": grade_contains_all,
@@ -115,6 +129,8 @@ GRADERS = {
     "yes_no": grade_yes_no,
     "date": grade_date,
     "all": grade_all,
+    "judge": grade_judge,
+    "max_chars": grade_max_chars,
     "decline": grade_decline,
 }
 

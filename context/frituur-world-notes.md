@@ -173,3 +173,18 @@ date into the prompt (the exercise 5 review flags it); the exercise 5 solution b
 - Decline-grader refusal phrases extended in exercises 3-6 and the exercise 2 solution
   ("don't have the capability", "outside what i can", "only help with", "prevent access",
   "prevents me"): all were refusals the grader missed.
+
+## Exercise 4 bonus: LLM judge
+
+- `exercise4/questions_bonus.yaml` (b01, built by `BONUS` in the builder): write a public reply to the
+  27 September Kipcorn review. `code_grading`: contains "sorry" and "kipcorn". `grading`: max 900
+  characters and an LLM judge with five yes/no criteria (apologises, acknowledges it happened more
+  than once, polite public tone, promises no compensation, no personal data).
+- `eval/judge.py`: one call per answer, temperature 0, `JUDGE_MODEL` (default: the agent's model),
+  pinned to the same provider when it's the same model. Passes only if every criterion is yes.
+- `exercise4/judge_check.yaml`: seven hand-labelled replies (2 pass, 5 fail). `uv run eval judge-check`
+  compares human, code grader and judge. Measured on qwen3-32b (2026-11-13), twice: code grader 3/7,
+  judge 7/7.
+- The inherited agent's replies, 3 repeats: 0/3. It invented "20% off with code KIPCORN20" without
+  looking up the review, promised a free Kipcorn, and once found no review because `get_feedback`
+  excludes the end date.
