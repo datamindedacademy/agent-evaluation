@@ -6,12 +6,12 @@ outline: 1
 ---
 
 ---
-src: ./pages/02-the-knowledge-agent.md
+src: ./pages/02-the-hook.md
 outline: 2
 ---
 
 ---
-src: ./pages/03-the-complaint.md
+src: ./pages/03-the-knowledge-agent.md
 outline: 3
 ---
 
@@ -26,336 +26,216 @@ outline: 5
 ---
 
 ---
-src: ./pages/06-can-we-measure-it.md
+src: ./pages/06-goal-measuring.md
 outline: 6
 ---
 
 ---
-src: ./pages/07-not-a-unit-test.md
+src: ./pages/07-five-reasons.md
 outline: 7
 ---
 
 ---
-src: ./pages/08-the-system-picture.md
+src: ./pages/08-more-than-a-model.md
 outline: 8
 ---
 
 ---
-src: ./pages/09-five-words.md
+src: ./pages/09-hold-still-repeat-record.md
 outline: 9
 ---
 
 ---
-src: ./pages/10-what-moves.md
+src: ./pages/10-swiss-cheese.md
 outline: 10
 ---
 
 ---
-src: ./pages/11-hold-still-repeat-record.md
+src: ./pages/11-holes-feed-tests.md
 outline: 11
 ---
 
 ---
-src: ./pages/12-swiss-cheese.md
+src: ./pages/12-the-task-map.md
 outline: 12
 ---
 
 ---
-src: ./pages/13-slice-tests.md
+src: ./pages/13-where-your-users-are.md
 outline: 13
 ---
 
 ---
-src: ./pages/14-slice-beta-testers.md
+src: ./pages/14-reading-transcripts.md
 outline: 14
 ---
 
 ---
-src: ./pages/15-slice-ab-testing.md
+src: ./pages/15-an-answer-key.md
 outline: 15
 ---
 
 ---
-src: ./pages/16-holes-feed-tests.md
+src: ./pages/16-the-grader-ladder.md
 outline: 16
 ---
 
 ---
-src: ./pages/17-remember-measuring.md
+src: ./pages/17-outcome-not-path.md
 outline: 17
 ---
 
 ---
-src: ./pages/18-is-it-broken-the-test.md
+src: ./pages/18-model-judge.md
 outline: 18
 ---
 
 ---
-src: ./pages/19-the-task-map.md
+src: ./pages/19-one-run.md
 outline: 19
 ---
 
 ---
-src: ./pages/20-where-your-users-are.md
+src: ./pages/20-when-it-acts.md
 outline: 20
 ---
 
 ---
-src: ./pages/21-reading-transcripts.md
+src: ./pages/21-when-it-runs-code.md
 outline: 21
 ---
 
 ---
-src: ./pages/22-generated-questions.md
+src: ./pages/22-remember-measuring.md
 outline: 22
 ---
 
 ---
-src: ./pages/23-an-answer-key.md
+src: ./pages/23-goal-in-practice.md
 outline: 23
 ---
 
 ---
-src: ./pages/24-should-and-shouldn-t.md
+src: ./pages/24-generated-questions.md
 outline: 24
 ---
 
 ---
-src: ./pages/25-remember-the-test-set.md
+src: ./pages/25-user-sessions.md
 outline: 25
 ---
 
 ---
-src: ./pages/26-the-grader.md
+src: ./pages/26-the-complaint.md
 outline: 26
 ---
 
 ---
-src: ./pages/27-who-can-grade-it.md
+src: ./pages/27-complaint-to-count.md
 outline: 27
 ---
 
 ---
-src: ./pages/28-the-grader-ladder.md
+src: ./pages/28-trace-every-run.md
 outline: 28
 ---
 
 ---
-src: ./pages/29-outcome-not-path.md
+src: ./pages/29-the-2023-paper-trace.md
 outline: 29
 ---
 
 ---
-src: ./pages/30-what-it-said-what-it.md
+src: ./pages/30-mistake-1-poor-context.md
 outline: 30
 ---
 
 ---
-src: ./pages/31-a-stand-in-employee.md
+src: ./pages/31-fixed-or-did-we.md
 outline: 31
 ---
 
 ---
-src: ./pages/32-the-model-judge.md
+src: ./pages/32-hill-and-gate.md
 outline: 32
 ---
 
 ---
-src: ./pages/33-test-the-judge.md
+src: ./pages/33-once-round-the-loop.md
 outline: 33
 ---
 
 ---
-src: ./pages/34-broken-or-unlucky.md
+src: ./pages/34-the-lab.md
 outline: 34
 ---
 
 ---
-src: ./pages/35-remember-the-grader.md
+src: ./pages/35-thank-you.md
 outline: 35
 ---
 
 ---
-src: ./pages/36-break.md
+src: ./pages/36-public-leaderboards.md
 outline: 36
 ---
 
 ---
-src: ./pages/37-why-did-it-fail.md
+src: ./pages/37-twenty-tasks-today.md
 outline: 37
 ---
 
 ---
-src: ./pages/38-95-per-step.md
+src: ./pages/38-a-coding-benchmark-the-setup.md
 outline: 38
 ---
 
 ---
-src: ./pages/39-a-trace.md
+src: ./pages/39-a-coding-benchmark-the-tasks.md
 outline: 39
 ---
 
 ---
-src: ./pages/40-phoenix.md
+src: ./pages/40-the-harness-in-the-score.md
 outline: 40
 ---
 
 ---
-src: ./pages/41-the-2023-paper-trace.md
+src: ./pages/41-judge-bias.md
 outline: 41
 ---
 
 ---
-src: ./pages/42-mistake-1-poor-context.md
+src: ./pages/42-a-trace-in-phoenix.md
 outline: 42
 ---
 
 ---
-src: ./pages/43-mistake-2-lost-in-a.md
+src: ./pages/43-two-more-mistakes.md
 outline: 43
 ---
 
 ---
-src: ./pages/44-mistake-3-wrong-call.md
+src: ./pages/44-the-cost-of-a-run.md
 outline: 44
 ---
 
 ---
-src: ./pages/45-detectors.md
+src: ./pages/45-how-the-tools-stack.md
 outline: 45
 ---
 
 ---
-src: ./pages/46-remember-why.md
+src: ./pages/46-harbor.md
 outline: 46
 ---
 
 ---
-src: ./pages/47-better-or-worse.md
+src: ./pages/47-deepeval.md
 outline: 47
 ---
 
 ---
-src: ./pages/48-fixed-or-did-we.md
+src: ./pages/48-takeaways.md
 outline: 48
----
-
----
-src: ./pages/49-same-snapshot.md
-outline: 49
----
-
----
-src: ./pages/50-pass-k-and-pass-k.md
-outline: 50
----
-
----
-src: ./pages/51-the-hill.md
-outline: 51
----
-
----
-src: ./pages/52-the-gate.md
-outline: 52
----
-
----
-src: ./pages/53-a-red-build-for-agents.md
-outline: 53
----
-
----
-src: ./pages/54-remember-better-or-worse.md
-outline: 54
----
-
----
-src: ./pages/55-once-round-the-loop.md
-outline: 55
----
-
----
-src: ./pages/56-the-lab.md
-outline: 56
----
-
----
-src: ./pages/57-thank-you.md
-outline: 57
----
-
----
-src: ./pages/58-public-leaderboards.md
-outline: 58
----
-
----
-src: ./pages/59-twenty-tasks-today.md
-outline: 59
----
-
----
-src: ./pages/60-a-coding-benchmark-the-setup.md
-outline: 60
----
-
----
-src: ./pages/61-a-coding-benchmark-the-tasks.md
-outline: 61
----
-
----
-src: ./pages/62-the-harness-in-the-score.md
-outline: 62
----
-
----
-src: ./pages/63-judge-bias.md
-outline: 63
----
-
----
-src: ./pages/64-a-trace-in-phoenix.md
-outline: 64
----
-
----
-src: ./pages/65-two-more-mistakes.md
-outline: 65
----
-
----
-src: ./pages/66-a-clean-room-per-trial.md
-outline: 66
----
-
----
-src: ./pages/67-every-result-carries-its-label.md
-outline: 67
----
-
----
-src: ./pages/68-the-cost-of-a-run.md
-outline: 68
----
-
----
-src: ./pages/69-how-the-tools-stack.md
-outline: 69
----
-
----
-src: ./pages/70-harbor.md
-outline: 70
----
-
----
-src: ./pages/71-deepeval.md
-outline: 71
----
-
----
-src: ./pages/72-takeaways.md
-outline: 72
 ---

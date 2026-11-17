@@ -37,15 +37,17 @@ const curI = computed(() => props.next === 'grader' ? 0 : keys.indexOf(props.cur
 const nextI = computed(() => keys.indexOf(props.next as K))
 const passed = computed(() => props.done ?? props.filled ?? Math.max(curI.value, nextI.value, 0))
 const st = computed<St[]>(() => keys.map((_, i) => {
-  if (build.value) return 'neutral'
+  // the build: the newest station lit, except Fix it (another module, grey)
+  if (build.value) return i === sSt.value - 1 && keys[i] !== 'fix' ? 'lit' : 'neutral'
   if (props.again && i === 0) return 'lit'
   if (i < passed.value) return 'ticked'
   if (i === curI.value) return 'lit'
   if (i === nextI.value) return 'next'
   return curI.value >= 0 || nextI.value >= 0 ? 'muted' : 'neutral'
 }))
-// the segment after a passed station is walked (navy); the closing one (Better or worse? to Does it work?) only when all four are done
-const walked = computed(() => [0, 1, 2, 3].map(i => !build.value && !props.again && i < passed.value && (i < 3 || (props.done ?? 0) >= 4)))
+// the segment after a passed station is walked (navy), up to the lit or next station; with filled, only up to the last ticked one; the closing one (Better or worse? to Does it work?) only when all four are done
+const reach = computed(() => props.filled !== undefined ? passed.value - 1 : passed.value)
+const walked = computed(() => [0, 1, 2, 3].map(i => !build.value && !props.again && i < reach.value && (i < 3 || (props.done ?? 0) >= 4)))
 const segShown = computed(() => [sSt.value >= 2, sSt.value >= 3, sSt.value >= 4, sSt.value >= 4])
 const segs = ['M350 120 H650', 'M650 120 H740 A110 110 0 0 1 740 340 H650', 'M650 340 H350', 'M350 340 H260 A110 110 0 0 1 260 120 H350']
 const chev = ['M488 108 L502 120 L488 132', 'M838 218 L850 232 L862 218', 'M512 328 L498 340 L512 352', 'M138 242 L150 228 L162 242']
@@ -69,7 +71,7 @@ const parts = computed(() => {
   return p.map((c, i) => ({ ...c, w: w[i], x: i === 0 ? x0 : x0 + w[0] + 16 }))
 })
 const hub = computed(() => {
-  if (!props.compact) return props.grey ? 'grey' : 'live'
+  if (!props.compact) return props.grey ? 'grey' : build.value && s.value >= 1 ? 'navy' : 'live'
   if (focus.value) return ''
   return passed.value >= 4 || props.grey || props.ground ? 'grey' : 'live'
 })
@@ -78,7 +80,7 @@ const hub = computed(() => {
 const fills = [
   { i: 0, x: 110, y: 104, end: true, lines: [['ev', '‘Misses the 2023 paper’'], ['les', 'A task with an answer key']] },
   { i: 1, x: 890, y: 98, end: false, lines: [['ev evl-mono', 'fetch_document never called'], ['les', 'Read the trace,'], ['les', 'name the mistake']], chip: 'Phoenix' },
-  { i: 3, x: 110, y: 300, end: true, lines: [['nv', 'Same snapshot: old ✗, new ✓'], ['nv', '41 / 41 still pass'], ['les', 'Same snapshot, several runs,'], ['les', 'a label']] },
+  { i: 3, x: 110, y: 300, end: true, lines: [['nv', 'Same snapshot: old ✗, new ✓'], ['nv', '41 / 41 still pass'], ['les', 'Several runs, a label']] },
 ] as const
 const chipW = (t: string) => t.length * 15 + 36
 
@@ -91,8 +93,8 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
   <!-- with a #ramp slot: a wrapper so the callback chips can sit at the start of the on-ramp, left of the svg -->
   <div v-if="$slots.ramp" class="evl-wrap">
     <EvalLoop v-bind="props" />
-    <!-- the on-ramp's words sit here, above the chips, instead of in the svg -->
-    <div v-show="ramp" class="evl-rampslot"><div class="evl-rlabel">An unhappy answer,<br>or a new feature</div><slot name="ramp" /></div>
+    <!-- the slot's callback chips carry the on-ramp's words, so the svg label is hidden -->
+    <div v-show="ramp" class="evl-rampslot"><slot name="ramp" /></div>
   </div>
   <svg v-else class="dg evl" :class="{ 'evl-grey': grey, 'evl-again': again }" :viewBox="viewBox">
     <defs>
@@ -104,18 +106,18 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
     <path v-for="(d, i) in segs" :key="'w' + d" v-show="walked[i]" :d="d" class="evl-track evl-walked"/>
     <path v-for="(d, i) in chev" :key="d" v-show="segShown[i] && !walked[i]" :d="d" class="evl-chev"/>
 
-    <!-- the on-ramp: an unhappy answer or a new feature joins the loop before "Does it work?" -->
+    <!-- the on-ramp: something is broken or we want more (the hook's words) joins the loop before "Does it work?" -->
     <g v-if="ramp">
       <template v-if="filledMode">
         <path d="M-300 40 H100 C190 40 205 120 276 120" class="evl-ramp" :marker-end="`url(#evl-${uid})`"/>
-        <text x="-300" y="-52" class="evl-rtext">An unhappy answer, or a new feature</text>
+        <text x="-300" y="-52" class="evl-rtext">Something is broken · We want more</text>
         <text x="-300" y="-16" class="evl-rline">It learns to share or run code:</text>
         <text x="-300" y="16" class="evl-rline">go round again, new tasks first</text>
       </template>
       <template v-else>
         <path d="M-20 90 H110 C190 90 205 120 276 120" class="evl-ramp" :marker-end="`url(#evl-${uid})`"/>
-        <text x="-20" y="28" class="evl-rtext">An unhappy answer,</text>
-        <text x="-20" y="60" class="evl-rtext">or a new feature</text>
+        <text x="-20" y="28" class="evl-rtext">Something is broken</text>
+        <text x="-20" y="60" class="evl-rtext">We want more</text>
       </template>
     </g>
 
@@ -166,7 +168,7 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 
     <!-- slide 55: what the team did, beside each station it fills -->
     <g v-if="filledMode && !compact">
-      <g v-for="f in fills" :key="f.i" v-show="(filled ?? 0) > f.i" :class="{ 'evl-faded': again }">
+      <g v-for="f in fills" :key="f.i" v-show="(filled ?? 0) > f.i" :class="{ 'evl-faded': again, 'evl-old': f.i !== (filled ?? 0) - 1 }">
         <text v-for="(l, j) in f.lines" :key="j" :x="f.x" :y="f.y + j * 36" :class="`evl-fl evl-fl-${l[0]}`" :style="{ textAnchor: f.end ? 'end' : 'start' }">{{ l[1] }}</text>
         <g v-if="'chip' in f" class="evl-chip" :transform="`translate(${f.end ? f.x - chipW(f.chip) : f.x} ${f.y + f.lines.length * 36 - 10})`">
           <rect :width="chipW(f.chip)" height="40" rx="20"/>
@@ -181,7 +183,6 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 .evl-wrap { position: relative; }
 .evl-wrap > .evl { width: 100%; }
 .evl-wrap .evl-rtext { display: none; }
-.evl-rlabel { font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--dm-purple); text-align: right; margin-bottom: 0.2rem; }
 .dg.evl .evl-ground { fill: var(--dm-purple); }
 .dg.evl .evl-gtext { font-size: 44px; font-weight: 700; fill: #fff; }
 .evl-rampslot { position: absolute; right: calc(100% + 0.6rem); top: 18.75%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
@@ -214,6 +215,7 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 .dg.evl .evl-fix.evl-ticked .evl-tick { stroke: var(--dm-muted); }
 .dg.evl .evl-fix.evl-next .evl-disc { stroke: var(--dm-purple); stroke-opacity: 1; } .dg.evl .evl-fix.evl-next .evl-ic { color: var(--dm-purple); }
 .dg.evl.evl-grey .evl-label { fill: var(--dm-muted); }
+.dg.evl.evl-grey .evl-chev { stroke: var(--dm-muted); }
 .dg.evl.evl-grey .evl-neutral .evl-disc { stroke: var(--dm-lilac); }
 .dg.evl.evl-grey .evl-neutral .evl-ic { color: var(--dm-muted); }
 .dg.evl.evl-grey .evl-lit .evl-label { fill: var(--dm-purple); }
@@ -235,6 +237,8 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 .dg.evl .evl-htitle { font-size: 30px; font-weight: 700; fill: #fff; text-anchor: start; }
 .dg.evl .evl-hsub { font-size: 24px; fill: var(--dm-lilac); text-anchor: start; }
 .dg.evl .evl-hub-grey rect { fill: var(--dm-surface); }
+/* the step build: once the first piece arrives the hub is context, navy */
+.dg.evl .evl-hub-navy rect { fill: var(--dm-navy); }
 .dg.evl .evl-hub-grey .evl-fo { color: var(--dm-muted); }
 .dg.evl .evl-hub-grey .evl-htitle, .dg.evl .evl-hub-grey .evl-hsub { fill: var(--dm-muted); }
 .dg.evl .evl-fl { font-size: 26px; }
@@ -242,6 +246,8 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 .dg.evl .evl-mono { font-family: ui-monospace, Menlo, monospace; font-size: 23px; }
 .dg.evl .evl-fl-nv { font-weight: 700; fill: var(--dm-navy); }
 .dg.evl .evl-fl-les { font-weight: 700; fill: var(--dm-purple); }
+/* only the newest lesson is violet; the earlier ones are done, grey */
+.dg.evl .evl-old .evl-fl-les { fill: var(--dm-muted); }
 .dg.evl .evl-chip rect { fill: var(--dm-surface); stroke: var(--dm-lilac); stroke-width: 2; }
 .dg.evl .evl-chip text { font-size: 24px; font-weight: 700; }
 </style>

@@ -81,7 +81,7 @@ atlas: true
 
 
 <!--
-Pattern 2: a diagram the audience has already seen built returns as grey context, and only the new elements appear on top. Only use this when the same diagram was built earlier with pattern 1 (slide 17 reuses slide 9, slide 4 reuses slide 5). The keys appear one by one and stay (they add up). The caption under the diagram follows the clicks through $clicks (v-switch would add its own clicks), so only the current hop is explained. On outline slide 9, the first time this diagram is shown, build it group by group with pattern 1 and no keys.
+Pattern 2: a diagram the audience has already seen built returns as grey context, and only the new elements appear on top. Only use this when the same diagram was built earlier with pattern 1 (slide 9 reuses slide 8). The keys appear one by one and stay (they add up). The caption under the diagram follows the clicks through $clicks (v-switch would add its own clicks), so only the current hop is explained. On outline slide 9, the first time this diagram is shown, build it group by group with pattern 1 and no keys.
 
 [click] The user signs in to Teams with their company identity.
 
@@ -267,15 +267,15 @@ clicks: 4
 # One agent, three stages: <span class="dm-accent">DmAgents</span>
 
 <!--
-Pattern 7. DmAgents shows the one knowledge agent in three stages on one scale: READS (today), ACTS (what if: shares a document for you) and RUNS CODE (what if: writes a Python report and runs it). All texts live in the component, so the slides cannot drift: never retype them. The rows add up over two slides: rows 1 is the tiles and the scale, rows 2 adds LOOK AT THE END, where each stage's result can be checked, as lilac cells with a violet edge (slide 4), rows 3 returns rows 1 and 2 muted and compact and adds GRADED BY in navy (slide 35). The newest row is the emphasised one. The component registers its own clicks, do not add v-click around it.
+Pattern 7. DmAgents shows the one knowledge agent in three stages on one scale: READS (today), ACTS (what if: shares a document for you) and RUNS CODE (what if: writes a Python report and runs it). All texts live in the component, so the slides cannot drift: never retype them. The rows add up over two slides: rows 1 is the tiles and the scale (slide 4), rows 2 adds LOOK AT THE END, where each stage's result can be checked, as lilac cells with a violet edge (no slide uses it since round 9: that theory lives on 21 and 22), rows 3 returns rows 1 and 2 muted and compact and adds GRADED BY in navy (slide 35). The newest row is the emphasised one. The component registers its own clicks, do not add v-click around it.
 
 Click counts: rows 1 = 4 clicks (tile, tile, tile, the scale). rows 2 = 5 clicks (the three tiles, the scale, then LOOK AT THE END). rows 3 = 4 clicks (rows 1 and 2 return on the first, then one grader per stage). Set clicks in the frontmatter to match, and use the same count for any speaker notes.
 
-One tile alone: tile="reads" | "acts" | "code" draws that stage as a small inline chip (icon, verb, tag), no clicks, for a slide that points at a stage; add full for the card with its sentence. The stage icons (magnifying glass, share network, terminal window) belong to the stages: other slides that point at a stage reuse them (the FREEZE lines on slide 11).
+One tile alone: tile="reads" | "acts" | "code" draws that stage as a small inline chip (icon, verb, tag), no clicks, for a slide that points at a stage; add full for the card with its sentence. The stage icons (magnifying glass, share network, terminal window) belong to the stages: other slides that point at a stage reuse them (the stage tiles on slides 20 and 21).
 
 Props: rows (1 | 2 | 3). tile ('reads' | 'acts' | 'code', one stage alone, no clicks). full (boolean, with tile: the card instead of the chip).
 
-Usage lines: slide 4: <DmAgents :rows="2" /> with clicks: 5. Slide 35: <DmAgents :rows="3" /> with clicks: 4. Slides 24 and 30: <DmAgents tile="acts" /> (or the stage the slide names) beside the text. Slides 31 and 44: <DmAgents tile="acts" />. Slide 66: <DmAgents tile="code" />. The demo on this slide is rows 3, the fullest state.
+Usage lines (round 9): slide 4: <DmAgents :rows="1" /> with clicks: 4. Slide 20: <DmAgents tile="acts" />. Slide 21: <DmAgents tile="code" />. The demo on this slide is rows 3, the fullest state.
 
 [click] rows 1 and 2 come back muted.
 
@@ -366,7 +366,7 @@ clicks: 2
 # The goal: <span class="dm-accent">what and at what cost</span>
 
 <!--
-Pattern 11, the goal slide. It opens every section and each part of "Does it work?" (slides 6, 18, 26, 37, 47). Before the first click only the title and, when the outline says so, a small opener (an example, an evidence card, the anchor in the corner). Click 1: the small cap "GOAL" and one sentence at statement size. Click 2: the small cap "TRADE-OFF" and one line at body size. Nothing else: no bullets, no icons. The loop sits small in the top-right corner from arrival: <EvalLoop uid="NN" compact current="broken|why|better" /> (see pattern 14 for each slide's props), absolutely positioned, 36% wide. Keep the goal and trade-off at max-width 55% so they clear it. When the outline gives an opener that dims, wrap it in a div with :class="{ 'dg-dim': $clicks >= 1 }". 
+Pattern 11, the goal slide. It opens every section and each part of "Does it work?" (slides 6 and 23). Before the first click only the title and, when the outline says so, a small opener (an example, an evidence card, the anchor in the corner). Click 1: the small cap "GOAL" and one sentence at statement size. Click 2: the small cap "TRADE-OFF" and one line at body size. Nothing else: no bullets, no icons. The loop sits small in the top-right corner from arrival: <EvalLoop uid="NN" compact current="broken|why|better" /> (see pattern 14 for each slide's props), absolutely positioned, 36% wide. Keep the goal and trade-off at max-width 55% so they clear it. When the outline gives an opener that dims, wrap it in a div with :class="{ 'dg-dim': $clicks >= 1 }". 
 
 [click] the goal.
 
@@ -407,9 +407,9 @@ clicks: 5
 <!--
 Pattern 14, the improvement loop, the anchor of this deck. EvalLoop has the grammar of DmAnchor: a closed clockwise track with four stations, "Does it work?" (list checks), "Why?" (tree structure), "Fix it" (wrench) and "Better or worse?" (scales), the knowledge agent in production as the hub ("In production · about 6,000 users"), and the on-ramp "An unhappy answer, / or a new feature" just before "Does it work?". Fix it is another module's job, so it is always grey (grey outline, grey tick when done), never violet. On the compact remember states (next, done) each station has its name in small grey. All texts live in the component. Always give it a unique uid (the slide number is fine), it is the stem of the marker ids.
 
-Props: uid (string, required). step (number, 0 to 5: 0 the hub alone, 1 to 4 one station per click, the track closes on 4, 5 the on-ramp in violet). rampFirst (boolean, slide 5: the on-ramp comes first, at step 1, and the stations at 2 to 5; the track closes on 5). The named slot ramp is drawn at the start of the on-ramp, outside the svg, for small grey callback chips (slide 5: the complaint card and the ACTS tile icon); it shows with the on-ramp, and when it is used the on-ramp label moves out of the svg to sit above the slot. current ('broken' | 'why' | 'fix' | 'better', the lit station; the ones before it ticked, the ones after it muted). part ('test' | 'grader', with current="broken": the part named under the question as a chip, compact only). next ('broken' | 'why' | 'fix' | 'better' | 'grader', the remember slides: that station marked NEXT with a violet outline and the ones before it ticked; 'grader' means Does it work? lit, the test set ticked, the grader next). done (number, stations ticked in order; 4 also greys the hub). fix (boolean, the short line under Fix it: "a ‘compare papers’ skill"). filled (number 0 to 4, slide 55: stations ticked and filled in order with what the team did, their violet method names and the tool chip Phoenix). again (boolean, the on-ramp lit, Does it work? asked again, earlier ticks and texts fade to grey). compact (boolean, the track alone, cropped, with the lit or next question in the middle, or the hub when nothing is lit: the corner of the goal and remember slides). grey (boolean, labels and hub in grey: the callback on slide 55; with compact, the whole loop grey, slide 16). ground (boolean, compact only: the loop grey, standing on a violet bar "Can we measure it?", slide 6).
+Props: uid (string, required). step (number, 0 to 5: 0 the hub alone in violet, from 1 the hub navy, 1 to 4 one station per click, the track closes on 4, 5 the on-ramp in violet). rampFirst (boolean, slide 5: the on-ramp comes first, at step 1, and the stations at 2 to 5; the track closes on 5). The named slot ramp is drawn at the start of the on-ramp, outside the svg, for small grey callback chips (slide 5: the bug card "Something is broken" from slide 2 and the ACTS tile icon); it shows with the on-ramp, and when it is used the on-ramp label moves out of the svg to sit above the slot. current ('broken' | 'why' | 'fix' | 'better', the lit station; the ones before it ticked, the ones after it muted). part ('test' | 'grader', with current="broken": the part named under the question as a chip, compact only). next ('broken' | 'why' | 'fix' | 'better' | 'grader', the remember slides: that station marked NEXT with a violet outline and the ones before it ticked; 'grader' means Does it work? lit, the test set ticked, the grader next). done (number, stations ticked in order; 4 also greys the hub). fix (boolean, the short line under Fix it: "a ‘compare papers’ skill"). filled (number 0 to 4, slide 55: stations ticked and filled in order with what the team did, the newest method name violet and the earlier ones grey, and the tool chip Phoenix; the navy track stops at the last ticked station). again (boolean, the on-ramp lit, Does it work? asked again, earlier ticks and texts fade to grey). compact (boolean, the track alone, cropped, with the lit or next question in the middle, or the hub when nothing is lit: the corner of the goal and remember slides). grey (boolean, labels, hub and chevrons in grey: the callback on slide 55; with compact, the whole loop grey, slide 16). ground (boolean, compact only: the loop grey, standing on a violet bar "Can we measure it?", slide 6).
 
-Usage lines: slide 5: <EvalLoop uid="05" :step="$clicks" ramp-first style="width: 62%; margin: 2rem 3rem 0 auto"><template #ramp>…two grey chips…</template></EvalLoop> with clicks: 5. Slide 16, last click: <EvalLoop uid="16" compact grey /> above three station lines (navy text, violet icons). The goal slides, in a 36% wide corner box: slide 6 <EvalLoop uid="06" compact ground />, slide 18 <EvalLoop uid="14" compact current="broken" part="test" />, slide 26 <EvalLoop uid="23" compact current="broken" part="grader" />, slide 37 <EvalLoop uid="34" compact current="why" />, slide 47 <EvalLoop uid="44" compact current="better" fix />. The remember slides, last click swap (v-else): slide 17 next="broken", slide 25 next="grader", slide 35 next="why", slide 46 next="better" fix, slide 54 :done="4", all with compact. Slide 55: <EvalLoop uid="55" grey :filled="Math.min($clicks, 4)" :again="$clicks >= 5" style="width: 75%; margin: 1rem auto 0" /> with clicks: 5. Slide 56, the lab: <EvalLoop uid="57" compact :current="$clicks === 3 ? 'why' : $clicks === 4 ? 'better' : 'broken'" /> in the corner box, with clicks: 5 (four lab steps and the extension: judge by hand and run the tasks light "Does it work?", reading traces lights "Why?", fix and compare lights "Better or worse?", the extension lights "Does it work?" again).
+Usage lines (round 9): slide 5: <EvalLoop uid="05" :step="$clicks" ramp-first style="width: 66%; margin: 2.6rem 2rem 0 auto"><template #ramp>…two grey chips…</template></EvalLoop> with clicks: 5. Slide 11: <EvalLoop uid="12" compact grey />. The goal slides, in a 36% wide corner box: slide 6 <EvalLoop uid="06" compact ground />, slide 23 <EvalLoop uid="24" compact current="broken" />. The remember slide 22, last click swap (v-else): <EvalLoop uid="23" compact next="broken" />. Slide 27: <EvalLoop uid="28" compact next="why" />. Slide 33: <EvalLoop uid="55" grey :filled="Math.min($clicks, 4)" :again="$clicks >= 5" /> with clicks: 5; only the newest lesson is violet and the filled track stops at the last ticked station. Slide 34, the lab: <EvalLoop uid="57" compact :current="$clicks === 3 ? 'why' : $clicks === 4 ? 'better' : 'broken'" /> in the corner box, with clicks: 5 (four lab steps and the extension: judge by hand and run the tasks light "Does it work?", reading traces lights "Why?", fix and compare lights "Better or worse?", the extension lights "Does it work?" again).
 
 [click] Does it work?
 
@@ -427,7 +427,7 @@ Usage lines: slide 5: <EvalLoop uid="05" :step="$clicks" ramp-first style="width
 ---
 layout: default
 tag: Patterns
-clicks: 5
+clicks: 3
 ---
 
 # The system picture: <span class="dm-accent">DmSystem</span>
@@ -435,48 +435,48 @@ clicks: 5
 <!--
 Pattern 15. DmSystem is the picture of slide 8: INPUT into AGENT (a model and tools loop), AGENT to and from ENVIRONMENT, AGENT into OUTCOME. One component so the geometry never drifts between the slides that come back to it. Always give it a unique uid, it is the stem of the marker ids. The default slot is drawn inside the same svg in the picture's coordinates (frames: INPUT 0,60,200 · AGENT 280,60,260 · OUTCOME 620,60,240 · ENVIRONMENT 280,230,260, all 76 high): pages put their own labels there, each wrapped in <g v-click>, and widen the canvas with view.
 
-Props: uid (string, required). step (number, slide 8 builds 0 to 5: one box per click with its example line, input, agent, environment, outcome, then the examples dim and the violet line "Any agent: same boxes, different contents" lands beside ENVIRONMENT). hi (array of 'input' | 'agent' | 'environment' | 'outcome' | 'loop', drawn in violet). grey (boolean, everything not in hi in grey: the callbacks). compact (boolean, labels only, larger: a small picture beside something else). view (string, the viewBox, to make room for a page's own labels).
+Props: uid (string, required). step (number 1 to 4, slide 8's build: how many boxes show, in the order input, agent with its loop, environment, outcome; boxes only, no example lines, so the picture stays general). hi (array of 'input' | 'agent' | 'environment' | 'outcome' | 'loop', drawn in violet). grey (boolean, everything not in hi in grey: the callbacks). compact (boolean, labels only, larger: a small picture beside something else). view (string, the viewBox, to make room for a page's own labels).
 
-Usage lines: slide 8: <DmSystem uid="08" :step="$clicks" class="mt-6" style="max-height: 25rem" /> with clicks: 5. Slides 9, 10 and 11: <DmSystem uid="10" grey :view="..."> with the page's own labels in the slot, one <g v-click> each (9: TASK, TRIAL, TRANSCRIPT, OUTCOME, GRADER; 10: AGENT, then ENVIRONMENT, then INPUT go violet through hi; 11: PIN, FREEZE, REPEAT, RECORD). Slide 48: <DmSystem uid="45" grey compact :hi="['agent', 'environment']" />, two things moved.
+Usage lines (round 9): slide 8: <DmSystem uid="08" :step="Math.min($clicks + 1, 4)"> with INPUT from arrival and the page's own labels in the slot (the WHAT IF outcome example on click 3, TASK, TRIAL and TRANSCRIPT on click 4, OUTCOME and GRADER on click 5 while TASK and TRANSCRIPT dim). Slide 9: <DmSystem uid="09" grey :hi="..."> with CHOOSE, PIN, SNAPSHOT and RECORD in the slot, one <g v-click> each, and REPEAT as a stack of trial cards behind the whole picture (the loop arrow stays grey).
 
-[click] INPUT.
+INPUT from arrival.
 
 [click] AGENT, the model and tools loop.
 
 [click] ENVIRONMENT.
 
 [click] OUTCOME.
-
-[click] same boxes, different contents.
 -->
 
-<DmSystem uid="p15" :step="$clicks" class="mt-6" style="max-height: 25rem" />
+<DmSystem uid="p15" :step="$clicks + 1" class="mt-6" style="max-height: 25rem" />
 
 ---
 layout: default
 tag: Patterns
-clicks: 4
+clicks: 5
 ---
 
 # The task map: <span class="dm-accent">DmTaskMap</span>
 
 <!--
-Pattern 16. DmTaskMap is every question employees could ask the knowledge agent, one dot each: 100 fixed dots, illustrative, with a small grey "illustrative" caption. The x axis is how much the answer needs (one lookup to many sources combined), the y axis what it's about (papers, slide decks, people). The dots crowd in four labelled places: find a paper, compare across papers, summarise a project, who works on …?. The dots are fixed so the map is the same on every slide that returns to it. No uid needed.
+Pattern 16. DmTaskMap is every question users could ask the knowledge agent, one dot each: 100 fixed dots, illustrative, with a small grey "illustrative" caption. One axis only: left to right is how much the answer needs (one lookup to many sources combined); up and down means nothing, similar questions sit close together (round 9: the old vertical axis confused the room). The dots crowd in four labelled clusters: find a paper, who works on …?, summarise a project, compare across papers. A fifth cluster, bottom right, is the questions nobody wrote down: a dashed grey outline, hollow grey dots and a big grey "?". The dots are fixed so the map is the same on every slide that returns to it. No uid needed.
 
-Props: step (number, slide 19 builds 0 to 4: 0 the empty axes, 1 the dots and cluster labels, 2 the test set lit violet with its legend, 3 a halo around each, what your score covers, 4 "Which dots?"). users (number, slide 20 on the map without the build: 0 the grey map, 1 the tests you'd write lit with halos, one lookup and a known answer; 2 they go grey again and what users need is outlined around compare across papers, with the 2023-paper question ringed in coral). thumb ('first20' | 'gate', the dots alone, small: the first twenty tasks in violet, or the 41 questions of the gate in navy).
+Props: step (number, slide 12 builds 0 to 5: 0 the x axis, 1 the dots and cluster labels, 2 the "?" cluster with the grey DmHard tasks tag under it, 3 the test set lit violet, two per visible cluster, legend "aim: a few per cluster", 4 a halo around each, legend what your score covers in grey, 5 the 1936 poll card; the lit dots are picked so no halo touches another or a cluster label). users (number, slide 13 on the grey map, "?" cluster included, tag not: 0 the grey map, 1 the tests you would write lit with halos, one lookup and a known answer; 2 they stay large but go a darker grey, without halos, and what users need is outlined around compare across papers and the "?" cluster; 3 the outlines dim and the three places to look land together: the violet-bordered "Beta tester sessions · the second slice" chip, then production transcripts and bug reports). thumb ('plain' | 'first20' | 'gate', the dots alone, small: none lit, the first twenty tasks in violet, or the 41 questions of the gate in navy).
 
-Usage lines: slide 19: <DmTaskMap :step="$clicks" class="mt-2" style="max-height: 26rem" /> with clicks: 4. Slide 20: <DmTaskMap :users="Math.min($clicks, 2)" />, grey with its cluster labels from the start (users 0), clicks 3 and 4 are the page's own chips under it. Slide 21: <DmTaskMap thumb="first20" style="width: 12rem" /> inside the click 4 block. Slide 52: <DmTaskMap thumb="gate" style="width: 12rem" />.
+Usage lines: slide 12: <DmTaskMap :step="$clicks" class="mt-2" style="max-height: 24rem" /> with clicks: 5. Slide 13: <DmTaskMap :users="$clicks" class="mt-2" style="max-height: 24rem" /> with clicks: 3. Slide 14: <DmTaskMap thumb="first20" style="width: 12rem" /> inside the click 4 block.. Backup 36: <DmTaskMap thumb="plain" style="width: 9rem" />.
 
-[click] the dots, crowded in four places.
+[click] the dots, crowded in four clusters.
 
-[click] your test set.
+[click] the questions nobody wrote down.
+
+[click] your test set, a few per cluster.
 
 [click] what your score covers.
 
-[click] which dots?
+[click] the 1936 poll.
 -->
 
-<DmTaskMap :step="$clicks" class="mt-2" style="max-height: 26rem" />
+<DmTaskMap :step="$clicks" class="mt-2" style="max-height: 24rem" />
 
 ---
 layout: default
@@ -487,14 +487,14 @@ clicks: 1
 # Hard to judge: <span class="dm-accent">DmHard</span>
 
 <!--
-Pattern 17. DmHard is one of the four things that make an agent hard to judge, as a small tag: icon plus label, in a rounded violet outline. Each is born on the slide that shows it and comes back as a callback. No uid needed.
+Pattern 17. DmHard is one of the five reasons an agent is hard to measure, as a small tag: icon plus label, in a rounded violet outline. All five are born on slide 7, one per click, and come back as callbacks. No uid needed.
 
-Props: kind ('expert' i-ph-graduation-cap-bold "Only an expert can tell" | 'answers' i-ph-arrows-split-bold "Many right answers" | 'steps' i-ph-steps-bold "Many steps" | 'moves' i-ph-shuffle-bold "Everything moves"). grey (boolean, the callback: grey outline, grey icon and label). coral (boolean, a hole: coral outline and label; wins over grey, so `grey :coral="$clicks >= 2"` turns a grey tag coral on a click). The texts live in the component.
+Props: kind ('expert' i-ph-graduation-cap-bold "Only an expert can tell" | 'tasks' i-ph-question-bold "You don't know the tasks" | 'answers' i-ph-arrows-split-bold "Same input, different output" | 'moves' i-ph-shuffle-bold "Everything moves" | 'steps' i-ph-steps-bold "Errors compound"). grey (boolean, the callback: grey outline, grey icon and label). coral (boolean, a hole: coral outline and label; wins over grey, so `grey :coral="$clicks >= 2"` turns a grey tag coral on a click). wrap (boolean, the label may break onto two lines, with rounder corners: for a narrow column, slide 7). The texts live in the component.
 
-Usage lines: born violet on slide 3 (expert, click 3), 7 (answers, click 3), 8 (steps, click 5, on the AGENT loop) and 10 (moves, beside the title from state 01). Slide 12: all four grey in a row across the top, from state 01. The slice template (13, 14, 15): the hero, all four large in a 2x2 grid in a fixed order (expert, answers, steps, moves) on click 1, the ones the slice handles violet and the rest grey, turning coral at MISSES (click 2): 13 steps and moves, 14 expert and answers, 15 expert and moves.
+Usage lines (round 9): born violet on slide 7, one column per click, in the order expert, tasks, answers, moves, steps; there the columns are narrow, so each tag takes `wrap` and may break onto two lines. Slide 10 no longer shows the tags: its slice-to-reason mapping is spoken only (round 9; the matrix slide is cut). Elsewhere a single grey tag points back to one reason (15 and 26 expert, 17 and 19 answers, 24 and 29 steps, 31 moves).
 
-[click] The four, grey: the callback.
+[click] The five, grey: the callback.
 -->
 
-<div class="flex gap-3 mt-10"><DmHard kind="expert" /><DmHard kind="answers" /><DmHard kind="steps" /><DmHard kind="moves" /></div>
-<div v-click class="flex gap-3 mt-6"><DmHard kind="expert" grey /><DmHard kind="answers" grey /><DmHard kind="steps" grey /><DmHard kind="moves" grey /></div>
+<div class="flex flex-wrap gap-3 mt-10"><DmHard kind="expert" /><DmHard kind="tasks" /><DmHard kind="answers" /><DmHard kind="moves" /><DmHard kind="steps" /></div>
+<div v-click class="flex flex-wrap gap-3 mt-6"><DmHard kind="expert" grey /><DmHard kind="tasks" grey /><DmHard kind="answers" grey /><DmHard kind="moves" grey /><DmHard kind="steps" grey /></div>

@@ -30,7 +30,7 @@ const stages = [
     <template v-if="rows !== 3">
       <div class="dma-agent"><div class="i-ph-books-bold dma-icon" /><div class="dma-name">Knowledge agent</div></div>
       <div class="dma-grid">
-        <div v-for="a in stages" :key="a.verb" v-click class="dma-tile">
+        <div v-for="a in stages" :key="a.verb" v-click class="dma-tile" :class="{ 'dma-tile-whatif': !a.mine }">
           <div class="dma-head"><div :class="a.icon" class="dma-icon" /><div class="dma-name">{{ a.verb }}</div></div>
           <div class="dma-text">{{ a.text }}</div>
           <div class="dma-tag" :class="{ 'dma-tag-mine': a.mine }">{{ a.tag }}</div>
@@ -75,6 +75,9 @@ const stages = [
 .dma { font-family: 'DM Sans', Arial, sans-serif; color: var(--dm-navy); }
 .dma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .dma-tile { background: var(--dm-surface); border-radius: 8px; padding: 0.9rem 1rem; }
+/* a stage the agent doesn't have yet: dashed, so it doesn't look as real as READS */
+.dma-grid > .dma-tile { border: 2px solid transparent; }
+.dma-grid > .dma-tile-whatif { border: 2px dashed var(--dm-lilac); }
 .dma-agent { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
 .dma-agent .dma-icon { font-size: 1.5rem; }
 .dma-agent .dma-name { font-size: 1.05rem; }
