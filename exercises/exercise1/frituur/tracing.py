@@ -90,10 +90,15 @@ class _AgentSpan:
 
 @contextmanager
 def agent_span(
-    question: str, metadata: dict | None = None, session_id: str | None = None
+    question: str,
+    metadata: dict | None = None,
+    session_id: str | None = None,
+    system_prompt: str = "",
 ) -> Iterator[_AgentSpan | _NoSpan]:
     """One trace per question. metadata (e.g. run label, question id) is put
-    on every span inside it, so you can filter on it in Phoenix."""
+    on every span inside it, so you can filter on it in Phoenix. The system
+    prompt goes in the metadata of this top span only, so you see it as soon
+    as you open a trace."""
     if _tracer is None:
         yield _NoSpan()
         return
@@ -106,7 +111,7 @@ def agent_span(
             attributes={
                 "openinference.span.kind": "AGENT",
                 "input.value": question,
-                "metadata": json.dumps(metadata),
+                "metadata": json.dumps({**metadata, "system_prompt": system_prompt}),
                 **({"session.id": session_id} if session_id else {}),
             },
         ) as span:

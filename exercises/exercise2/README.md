@@ -96,4 +96,4 @@ Look up the answers with SQL. The tables are `products`, `price_history`, `combo
 uv run eval sql "SELECT name, category FROM products"
 ```
 
-If Phoenix is running, every attempt is a trace with its grade attached (`correct`: pass or fail, with the reason). You'll use that in exercise 3.
+If Phoenix is running, every attempt is a trace with its grade attached (`eval_result`: pass or fail, with the reason). You'll use that in exercise 3.

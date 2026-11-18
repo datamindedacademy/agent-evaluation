@@ -118,7 +118,7 @@ def run_agent(
         {"role": "user", "content": question},
     ]
     started = time.perf_counter()
-    with tracing.agent_span(question, metadata, session_id) as span:
+    with tracing.agent_span(question, metadata, session_id, system_prompt) as span:
         result.trace_id = span.trace_id
         result.span_id = span.span_id
         try:

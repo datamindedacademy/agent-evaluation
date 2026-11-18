@@ -19,7 +19,7 @@ Fill in the two "before" columns **before** you run.
 | | | | |
 | | | | |
 
-## Checks on the trace
+## Checks on the trace (bonus)
 
 | Detector | Baseline | My last run |
 |---|---|---|

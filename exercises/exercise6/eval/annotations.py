@@ -6,18 +6,18 @@ from frituur import config, tracing
 
 
 def annotate(attempts: list[dict]) -> None:
-    """Send one 'correct' annotation (pass/fail, with the reason) per attempt.
+    """Send one 'eval_result' annotation (pass/fail, with the reason) per attempt.
+    Labels only, no scores: with a score, Phoenix shows an average (mu) instead.
     Does nothing when tracing is off."""
     if not tracing.enabled():
         return
     data = [
         {
             "span_id": a["span_id"],
-            "name": "correct",
+            "name": "eval_result",
             "annotator_kind": "CODE",
             "result": {
                 "label": a["outcome"],
-                "score": {"pass": 1.0, "fail": 0.0}.get(a["outcome"]),
                 "explanation": a["reason"],
             },
         }
@@ -31,7 +31,7 @@ def annotate(attempts: list[dict]) -> None:
             "span_id": a["span_id"],
             "name": f"detector: {name}",
             "annotator_kind": "CODE",
-            "result": {"label": "hit", "score": 1.0},
+            "result": {"label": "hit"},
         }
         for a in attempts
         if a.get("span_id")
