@@ -14,8 +14,12 @@ from openai import OpenAI
 from eval.graders import Grade
 from frituur import config
 
-# The judge can be a different model than the agent. By default it's the same one.
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", config.MODEL)
+# The judge should be a different model than the agent, ideally from another family:
+# a model tends to like answers that sound like its own. On OpenRouter the default is
+# a Mistral model; on any other endpoint it falls back to the agent's model, so set
+# JUDGE_MODEL yourself there.
+DEFAULT_JUDGE = "mistralai/mistral-small-3.2-24b-instruct" if "openrouter.ai" in config.BASE_URL else config.MODEL
+JUDGE_MODEL = os.getenv("JUDGE_MODEL") or DEFAULT_JUDGE
 
 PROMPT = """You check an answer written by an assistant for a Belgian frituur.
 

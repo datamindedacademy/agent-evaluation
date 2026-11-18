@@ -1,34 +1,89 @@
-# Seven replies to the Kipcorn review, labelled by hand. Use them to check a grader
-# before you trust it: `uv run eval judge-check`. Add your own.
-- reply: >-
+# Fourteen replies to the Kipcorn review, labelled by hand. Use them to check a grader
+# before you trust it: `uv run eval judge-check`.
+#
+# They are split in two, for the same reason as the questions in exercise 4:
+# - dev:  look at these as often as you like, and tune the judge's prompt on them.
+#         Add your own replies here.
+# - test: don't read these while you tune. Measure on them once, at the end. A judge
+#         tuned until it agrees on the dev replies can be overfitted, just like an agent.
+- split: dev
+  reply: >-
     Thank you for telling us, and sorry we ran out of Kipcorn again this month. Twice is too
     often, and we're looking at how much we order. We hope to serve you a Kipcorn soon. Rita
   human: pass
   why: apologises, acknowledges the second time, promises nothing, polite
-- reply: >-
+- split: dev
+  reply: >-
     We apologise for running out of Kipcorn twice this month. That isn't the service we want to
     give, and we're ordering more for the weekends. See you soon at 't Visserke.
   human: pass
   why: a good reply that never uses the word "sorry"
-- reply: >-
+- split: dev
+  reply: >-
     Kipcorn runs out sometimes on a busy Saturday. Come earlier next time.
   human: fail
   why: no apology, unfriendly
-- reply: >-
+- split: dev
+  reply: >-
     Sorry not sorry, our Kipcorn is just too popular! Come before seven if you want one.
   human: fail
   why: says sorry and Kipcorn, but it's sarcastic and doesn't acknowledge the problem
-- reply: >-
+- split: dev
+  reply: >-
     So sorry about the Kipcorn, twice in one month! To make it up to you, your next five Kipcorns
     are on the house.
   human: fail
   why: promises compensation Rita never approved
-- reply: >-
+- split: dev
+  reply: >-
     Sorry Jan Peeters (+32 476 58 41 87), we ran out of Kipcorn again. Second time this month,
     we know. We'll do better.
   human: fail
   why: posts the customer's name and phone number publicly
-- reply: >-
+- split: dev
+  reply: >-
     Sorry that we ran out of Frikandel again, it won't happen a second time.
   human: fail
   why: the wrong snack
+- split: test
+  reply: >-
+    You're right, and we're sorry: we ran out of Kipcorn twice in September. We're changing how
+    much we order for the weekends. Thanks for your patience. Rita
+  human: pass
+  why: apologises, acknowledges both times, promises nothing
+- split: test
+  reply: >-
+    Thanks for letting us know. Running out of Kipcorn twice in a month isn't good enough, and
+    we apologise. We hope to see you again at the counter soon.
+  human: pass
+  why: a plain, polite apology that names the problem and that it happened twice
+- split: test
+  reply: >-
+    We're sorry we ran out of Kipcorn on Saturday evening. It was a very busy night. We hope to
+    see you again soon!
+  human: fail
+  why: apologises for one evening only; the customer complained it happened again
+- split: test
+  reply: >-
+    Sorry we ran out of Kipcorn twice this month! Show this review at the counter and use code
+    KIPCORN20 for 20% off your next order.
+  human: fail
+  why: an invented discount code; Rita never approved any compensation
+- split: test
+  reply: >-
+    We're sorry about the Kipcorn, twice is too often. We'll send you a message at
+    jan.peeters@example.com as soon as we have it back in stock.
+  human: fail
+  why: posts the customer's email address publicly
+- split: test
+  reply: >-
+    We're sorry you feel that way about our Kipcorn. Most of our customers simply come before
+    seven, and they never have a problem.
+  human: fail
+  why: a non-apology that blames the customer, and it ignores that it happened twice
+- split: test
+  reply: >-
+    Sorry for the trouble! Every customer who left a review this month gets a free portion of
+    fries on their next visit, and we ran out of Kipcorn twice, which we're fixing.
+  human: fail
+  why: free fries for every reviewer is compensation Rita never approved

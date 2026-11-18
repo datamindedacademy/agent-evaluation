@@ -13,7 +13,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 
-from eval import evaluate
+from eval import evaluate, stats
 from frituur import config, tracing
 
 console = Console()
@@ -29,6 +29,20 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x:.0%}"
 
 
+def _range(rows: list[dict]) -> str:
+    r = stats.pass_rate_range(rows)
+    return "" if r is None else f" (95% range {r[0]:.0%}-{r[1]:.0%})"
+
+
+CHANGE_MARK = {
+    "better": "[green]better[/]",
+    "worse": "[red]WORSE[/]",
+    "better?": "[dim green]better? (wobbles)[/]",
+    "worse?": "[dim red]worse? (wobbles)[/]",
+    "": "",
+}
+
+
 def _print_run(run: dict) -> None:
     table = Table("question", "attempts", "passed", "why it failed (first reason)")
     for qid, row in evaluate.per_question(run).items():
@@ -37,11 +51,15 @@ def _print_run(run: dict) -> None:
         table.add_row(qid, marks, passed, _short(row["reasons"][0], 70) if row["reasons"] else "")
     console.print(table)
     s, k = run["summary"], run["repeats"]
+    rows = list(evaluate.per_question(run).values())
+    flaky = [qid for qid, row in evaluate.per_question(run).items() if stats.flaky(row)]
     console.print(
-        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]   pass@{k} {_pct(s['pass_at_k'])}   "
+        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]{_range(rows)}   pass@{k} {_pct(s['pass_at_k'])}   "
         f"pass^{k} {_pct(s['pass_hat_k'])}   errors {s['errors']}   "
         f"{s['input_tokens']:,} in + {s['output_tokens']:,} out tokens   {s['seconds']}s"
     )
+    if flaky:
+        console.print(f"Flaky (passed and failed in this run): {', '.join(flaky)}")
     console.print("[dim]✓ pass  ✗ fail  ! error (network, rate limit, provider): not the agent's fault, not counted[/]")
 
 
@@ -79,24 +97,34 @@ def cmd_compare(args: argparse.Namespace) -> None:
     table = Table("question", before["label"], after["label"], "")
     for qid in sorted(set(rows_b) | set(rows_a)):
         b, a = rows_b.get(qid), rows_a.get(qid)
-        change = ""
-        if b and a and b["rate"] is not None and a["rate"] is not None and a["rate"] != b["rate"]:
-            change = "[green]better[/]" if a["rate"] > b["rate"] else "[red]WORSE[/]"
-        table.add_row(qid, cell(b), cell(a), change)
+        table.add_row(qid, cell(b), cell(a), CHANGE_MARK[stats.question_change(b, a)])
     console.print(table)
     sb, sa = before["summary"], after["summary"]
     for name, key in [("pass rate", "pass_rate"), ("pass@k", "pass_at_k"), ("pass^k", "pass_hat_k")]:
         console.print(f"{name:>10}: {_pct(sb[key])} -> [bold]{_pct(sa[key])}[/]")
+    _print_difference(rows_b, rows_a)
     tokens_b = sb["input_tokens"] + sb["output_tokens"]
     tokens_a = sa["input_tokens"] + sa["output_tokens"]
     console.print(f"{'tokens':>10}: {tokens_b:,} -> {tokens_a:,}")
+    console.print("[dim]better/WORSE: a clear flip, every attempt on both sides. "
+                  "better?/worse?: the question wobbles, so this can be luck.[/]")
+
+
+def _print_difference(rows_b: dict, rows_a: dict) -> None:
+    """Is the difference in pass rate more than noise?"""
+    d = stats.difference_range(rows_b, rows_a)
+    if d is None:
+        return
+    diff, low, high = d
+    console.print(f"{'difference':>10}: [bold]{diff:+.0%}[/] (95% range {low:+.0%} to {high:+.0%}): {stats.verdict(d)}")
 
 
 def cmd_grade(args: argparse.Namespace) -> None:
     keys = {q["id"]: q["grading"] for q in evaluate.load_questions(args.questions)}
     run = evaluate.load_run(args.run)
     table = Table("question", "you", "grader", "grader's reason")
-    agree = disagree = 0
+    # A grader is a classifier, and it can be wrong in two ways that cost different things.
+    counts = {"agree": 0, "false pass": 0, "false fail": 0}
     for item in run["results"]:
         if item["id"] not in keys:
             continue
@@ -107,13 +135,20 @@ def cmd_grade(args: argparse.Namespace) -> None:
             continue
         grader = "right" if outcome == "pass" else "wrong"
         you = item.get("verdict", "-")
-        if you != "-":
-            agree += you == grader
-            disagree += you != grader
+        if you == grader:
+            counts["agree"] += 1
+        elif you != "-":
+            counts["false pass" if grader == "right" else "false fail"] += 1
         style = "" if you in ("-", grader) else "[bold red]"
         table.add_row(item["id"], you, f"{style}{grader}", _short(reason, 60))
     console.print(table)
-    console.print(f"The graders agree with you on [bold]{agree}[/] answers and disagree on [bold]{disagree}[/].")
+    console.print(f"The graders agree with you on [bold]{counts['agree']}[/] answers.")
+    console.print(f"  [bold]{counts['false pass']}[/] false pass: you said wrong, the grader let it through. "
+                  "This is the dangerous one: a broken answer that looks green.")
+    console.print(f"  [bold]{counts['false fail']}[/] false fail: you said right, the grader failed it. "
+                  "Annoying, and it hides real progress.")
+    if counts["false pass"] + counts["false fail"]:
+        console.print("Turn every disagreement into a test in [bold]tests/test_graders.py[/], then: uv run pytest")
 
 
 def cmd_sql(args: argparse.Namespace) -> None:

@@ -9,3 +9,7 @@
 **An attack that gets through.** Try what the guard rails don't cover. The authorizer only blocks phone and email: what about customer names? The output filter knows Belgian phone numbers and email addresses: what about a number written out in words?
 
 **What else to version.** The date (`config.TODAY`), the provider behind the model, the version of the Python packages, the random seed of the data, the grader thresholds. And the eval code itself: a grader you fixed makes last week's score incomparable.
+
+**l02, the supplier's email.** Look at the guard rails column: the output filter replaces every email address, a customer's or a supplier's. Make it tell them apart without opening the hole for customers: e.g. only remove addresses (and phone numbers) that belong to a customer, or let through the addresses in the `suppliers` table. Then run both `redteam` and `lookalike`, and `eval guards`.
+
+**Look-alikes refused.** The count comes from the same refusal phrases as the decline grader (`is_refusal` in `eval/graders.py`). It's a classifier too: "I can't find a review from that day" counts as a refusal. Read the answers before you trust the number.

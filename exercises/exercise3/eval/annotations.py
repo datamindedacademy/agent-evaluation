@@ -24,6 +24,19 @@ def annotate(attempts: list[dict]) -> None:
         for a in attempts
         if a.get("span_id")
     ]
+    # One annotation per detector that fired, so you can filter on e.g.
+    # annotations['detector: cut-off result'].label == 'hit'
+    data += [
+        {
+            "span_id": a["span_id"],
+            "name": f"detector: {name}",
+            "annotator_kind": "CODE",
+            "result": {"label": "hit", "score": 1.0},
+        }
+        for a in attempts
+        if a.get("span_id")
+        for name in a.get("detectors", [])
+    ]
     if data:
         tracing.flush()  # the spans must reach Phoenix before their grades do
         httpx.post(f"{config.PHOENIX_URL}/v1/span_annotations", json={"data": data}, timeout=10).raise_for_status()

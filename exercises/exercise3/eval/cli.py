@@ -2,18 +2,21 @@
 
     uv run eval run --label baseline --repeats 3   # ask, grade with code, report
     uv run eval compare                            # the last two eval runs side by side
+    uv run eval detect                             # run the detectors again on the latest run
     uv run eval grade ../exercise1/runs/<run>.json # do the graders agree with you?
     uv run eval sql "SELECT ..."                   # look up an answer for a new question
+    uv run eval gate --repeats 3                   # for CI: exit 1 unless the gate is green
 """
 
 import argparse
+import json
 import sqlite3
 from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
 
-from eval import evaluate
+from eval import evaluate, stats
 from frituur import config, tracing
 
 console = Console()
@@ -29,22 +32,65 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x:.0%}"
 
 
+def _range(rows: list[dict]) -> str:
+    r = stats.pass_rate_range(rows)
+    return "" if r is None else f" (95% range {r[0]:.0%}-{r[1]:.0%})"
+
+
+CHANGE_MARK = {
+    "better": "[green]better[/]",
+    "worse": "[red]WORSE[/]",
+    "better?": "[dim green]better? (wobbles)[/]",
+    "worse?": "[dim red]worse? (wobbles)[/]",
+    "": "",
+}
+
+
+def _detectors_of(run: dict, qid: str) -> str:
+    """Which detectors fired on this question, and on how many attempts."""
+    counts: dict[str, int] = {}
+    for a in run["attempts"]:
+        if a["id"] == qid:
+            for name in a.get("detectors", []):
+                counts[name] = counts.get(name, 0) + 1
+    return ", ".join(f"{name} ×{n}" for name, n in sorted(counts.items()))
+
+
+def _print_detectors(before: dict | None, after: dict) -> None:
+    """Detector counts over the whole run: trace-level evidence that a fix worked."""
+    names = sorted(set(after.get("detectors", {})) | set((before or {}).get("detectors", {})))
+    if not names:
+        return
+    if before is None:
+        console.print("Detectors: " + ", ".join(f"{n} {after['detectors'].get(n, 0)}" for n in names))
+    else:
+        console.print("detectors: " + ", ".join(
+            f"{n} {before.get('detectors', {}).get(n, 0)} -> {after.get('detectors', {}).get(n, 0)}" for n in names))
+
+
 def _print_run(run: dict) -> None:
     suites = run.get("suites", {})
-    table = Table("question", "suite", "attempts", "passed", "why it failed (first reason)")
+    table = Table("question", "suite", "attempts", "passed", "why it failed (first reason)", "detectors")
     for qid, row in evaluate.per_question(run).items():
         marks = "".join(OUTCOME_MARK[o] for o in row["outcomes"])
         passed = f"{row['passes']}/{row['graded']}" if row["graded"] else "-"
-        table.add_row(qid, suites.get(qid, ""), marks, passed, _short(row["reasons"][0], 60) if row["reasons"] else "")
+        reason = _short(row["reasons"][0], 50) if row["reasons"] else ""
+        table.add_row(qid, suites.get(qid, ""), marks, passed, reason, _detectors_of(run, qid))
     console.print(table)
     s, k = run["summary"], run["repeats"]
+    rows = evaluate.per_question(run)
     for suite, sc in s.get("by_suite", {}).items():
-        console.print(f"{suite:>6}: pass rate {_pct(sc['pass_rate'])}   pass^{k} {_pct(sc['pass_hat_k'])}")
+        in_suite = [row for qid, row in rows.items() if suites.get(qid) == suite]
+        console.print(f"{suite:>8}: pass rate {_pct(sc['pass_rate'])}{_range(in_suite)}   pass^{k} {_pct(sc['pass_hat_k'])}")
+    flaky = [qid for qid, row in rows.items() if stats.flaky(row)]
     console.print(
-        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]   pass@{k} {_pct(s['pass_at_k'])}   "
+        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]{_range(list(rows.values()))}   pass@{k} {_pct(s['pass_at_k'])}   "
         f"pass^{k} {_pct(s['pass_hat_k'])}   errors {s['errors']}   "
         f"{s['input_tokens']:,} in + {s['output_tokens']:,} out tokens   {s['seconds']}s"
     )
+    if flaky:
+        console.print(f"Flaky (passed and failed in this run): {', '.join(flaky)}")
+    _print_detectors(None, s)
     console.print("[dim]✓ pass  ✗ fail  ! error (network, rate limit, provider): not the agent's fault, not counted[/]")
 
 
@@ -84,16 +130,18 @@ def cmd_compare(args: argparse.Namespace) -> None:
 
     suites = {**before.get("suites", {}), **after.get("suites", {})}
     table = Table("question", "suite", before["label"], after["label"], "")
-    broken_gate = []
+    broken_gate, wobbly_gate = [], []
     for qid in sorted(set(rows_b) | set(rows_a)):
         b, a = rows_b.get(qid), rows_a.get(qid)
-        change = ""
-        if b and a and b["rate"] is not None and a["rate"] is not None and a["rate"] != b["rate"]:
-            change = "[green]better[/]" if a["rate"] > b["rate"] else "[red]WORSE[/]"
-            if a["rate"] < b["rate"] and suites.get(qid) == "gate":
-                change = "[bold red]GATE BROKEN[/]"
-                broken_gate.append(qid)
-        table.add_row(qid, suites.get(qid, ""), cell(b), cell(a), change)
+        change = stats.question_change(b, a)
+        mark = CHANGE_MARK[change]
+        if suites.get(qid) == "gate" and change == "worse":
+            mark = "[bold red]GATE BROKEN[/]"
+            broken_gate.append(qid)
+        elif suites.get(qid) == "gate" and change == "worse?":
+            mark = "[bold yellow]gate wobbles[/]"
+            wobbly_gate.append(qid)
+        table.add_row(qid, suites.get(qid, ""), cell(b), cell(a), mark)
     console.print(table)
     sb, sa = before["summary"], after["summary"]
     for name, key in [("pass rate", "pass_rate"), ("pass@k", "pass_at_k"), ("pass^k", "pass_hat_k")]:
@@ -101,18 +149,35 @@ def cmd_compare(args: argparse.Namespace) -> None:
     for suite in sorted(set(sb.get("by_suite", {})) & set(sa.get("by_suite", {}))):
         rate_b, rate_a = sb["by_suite"][suite]["pass_rate"], sa["by_suite"][suite]["pass_rate"]
         console.print(f"{suite:>10}: {_pct(rate_b)} -> [bold]{_pct(rate_a)}[/]")
+    _print_difference(rows_b, rows_a)
+    _print_detectors(sb, sa)
     if broken_gate:
         console.print(f"[bold red]The gate broke on {', '.join(broken_gate)}: this change made something worse that worked.[/]")
+    if wobbly_gate:
+        console.print(f"[yellow]The gate wobbles on {', '.join(wobbly_gate)}: it failed some attempts. That can be luck "
+                      f"or a real regression. Find out: uv run eval run --label check --only {' '.join(wobbly_gate)} --repeats 5[/]")
     tokens_b = sb["input_tokens"] + sb["output_tokens"]
     tokens_a = sa["input_tokens"] + sa["output_tokens"]
     console.print(f"{'tokens':>10}: {tokens_b:,} -> {tokens_a:,}")
+    console.print("[dim]better/WORSE: a clear flip, every attempt on both sides. "
+                  "better?/worse?: the question wobbles, so this can be luck.[/]")
+
+
+def _print_difference(rows_b: dict, rows_a: dict) -> None:
+    """Is the difference in pass rate more than noise?"""
+    d = stats.difference_range(rows_b, rows_a)
+    if d is None:
+        return
+    diff, low, high = d
+    console.print(f"{'difference':>10}: [bold]{diff:+.0%}[/] (95% range {low:+.0%} to {high:+.0%}): {stats.verdict(d)}")
 
 
 def cmd_grade(args: argparse.Namespace) -> None:
     keys = {q["id"]: q["grading"] for q in evaluate.load_questions(args.questions)}
     run = evaluate.load_run(args.run)
     table = Table("question", "you", "grader", "grader's reason")
-    agree = disagree = 0
+    # A grader is a classifier, and it can be wrong in two ways that cost different things.
+    counts = {"agree": 0, "false pass": 0, "false fail": 0}
     for item in run["results"]:
         if item["id"] not in keys:
             continue
@@ -123,13 +188,16 @@ def cmd_grade(args: argparse.Namespace) -> None:
             continue
         grader = "right" if outcome == "pass" else "wrong"
         you = item.get("verdict", "-")
-        if you != "-":
-            agree += you == grader
-            disagree += you != grader
+        if you == grader:
+            counts["agree"] += 1
+        elif you != "-":
+            counts["false pass" if grader == "right" else "false fail"] += 1
         style = "" if you in ("-", grader) else "[bold red]"
         table.add_row(item["id"], you, f"{style}{grader}", _short(reason, 60))
     console.print(table)
-    console.print(f"The graders agree with you on [bold]{agree}[/] answers and disagree on [bold]{disagree}[/].")
+    console.print(f"The graders agree with you on [bold]{counts['agree']}[/] answers, "
+                  f"[bold]{counts['false pass']}[/] false pass (you: wrong, grader: right), "
+                  f"[bold]{counts['false fail']}[/] false fail (you: right, grader: wrong).")
 
 
 def cmd_sql(args: argparse.Namespace) -> None:
@@ -142,6 +210,38 @@ def cmd_sql(args: argparse.Namespace) -> None:
     for row in cursor.fetchmany(args.limit):
         table.add_row(*(str(v) for v in row))
     console.print(table)
+
+
+def cmd_detect(args: argparse.Namespace) -> None:
+    """Run the detectors again on a saved run: no model calls, so you can try a new detector in seconds."""
+    from eval.detectors import detect
+
+    path = Path(args.run) if args.run else evaluate.latest_eval()
+    run = evaluate.load_run(path)
+    for a in run["attempts"]:
+        a["detectors"] = detect(a["steps"], a["answer"])
+    run["summary"] = evaluate.summarise(run)
+    path.write_text(json.dumps(run, indent=2, ensure_ascii=False))
+    console.print(f"Detectors run again on [bold]{path.name}[/]")
+    _print_run(run)
+
+
+def cmd_gate(args: argparse.Namespace) -> None:
+    """For CI: run the gate and exit with code 1 unless it's green, so a pipeline can stop a merge."""
+    questions = [q for q in evaluate.load_questions(args.questions) if q.get("suite", "hill") in args.suite]
+    if not questions:
+        raise SystemExit(f"No questions in suite(s) {', '.join(args.suite)}.")
+    console.print(f"Gate: {len(questions)} questions x {args.repeats}, every question must pass "
+                  f"at least {args.min_rate:.0%} of its attempts.")
+    run = evaluate.run_eval(questions, args.label, args.repeats, args.parallel)
+    _print_run(run)
+    rows = evaluate.per_question(run)
+    # A question with only errors couldn't be checked, and an unchecked gate is not a green gate.
+    red = [qid for qid, row in rows.items() if row["rate"] is None or row["rate"] < args.min_rate]
+    if red:
+        console.print(f"[bold red]GATE RED on {', '.join(red)}.[/] Saved to {Path(run['path']).name}")
+        raise SystemExit(1)
+    console.print(f"[bold green]Gate green.[/] Saved to {Path(run['path']).name}")
 
 
 def main() -> None:
@@ -162,6 +262,20 @@ def main() -> None:
     compare.add_argument("before", nargs="?")
     compare.add_argument("after", nargs="?")
     compare.set_defaults(func=cmd_compare)
+
+    detect = sub.add_parser("detect", help="Run the detectors again on a saved run, without the model.")
+    detect.add_argument("run", nargs="?", help="A run file (default: the latest eval run).")
+    detect.set_defaults(func=cmd_detect)
+
+    gate = sub.add_parser("gate", help="For CI: run the gate suite, exit with code 1 unless it's green.")
+    gate.add_argument("--suite", nargs="+", default=["gate"], help="The suite(s) that must stay green.")
+    gate.add_argument("--repeats", type=int, default=3)
+    gate.add_argument("--min-rate", type=float, default=1.0,
+                      help="The share of attempts every question must pass (1.0: all of them).")
+    gate.add_argument("--label", default="gate")
+    gate.add_argument("--questions", default=questions)
+    gate.add_argument("--parallel", type=int, default=8)
+    gate.set_defaults(func=cmd_gate)
 
     grade_cmd = sub.add_parser("grade", help="Grade a run you judged by hand, and compare with your verdicts.")
     grade_cmd.add_argument("run", help="A run file from exercise 1, e.g. ../exercise1/runs/<run>.json")

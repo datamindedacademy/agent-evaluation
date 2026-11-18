@@ -1,0 +1,39 @@
+# Run the eval gate on every pull request, so a change that breaks what worked can't be merged.
+#
+# Copy this file to .github/workflows/eval-gate.yml in your own repository, and add your
+# model API key as a repository secret called LLM_API_KEY. As it stands, it runs the
+# frituur agent of exercise 4; change `working-directory` to wherever your agent lives.
+name: eval gate
+
+on:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: exercises/exercise4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+
+      # The graders and detectors are code: test them first. Cheap, no model calls.
+      - run: uv run pytest
+
+      # Every gate question, three times. Exits with code 1 unless every attempt passed,
+      # which fails the check on the pull request. For safety questions, add their suite:
+      #   uv run eval gate --suite gate redteam --repeats 3
+      - run: uv run eval gate --repeats 3
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          TRACING: "off"
+
+      # Keep the run files, so a red gate can be read afterwards: answers, tool calls, reasons.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-runs
+          path: exercises/exercise4/runs/

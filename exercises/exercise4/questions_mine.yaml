@@ -1,0 +1,21 @@
+# Your own tasks, written from the biggest group of failures in the production log.
+#
+# For every task: the question the way Rita or her staff would ask it, the answer you
+# looked up yourself with `uv run eval sql "SELECT ..."`, and a `grading` block the code
+# graders understand (number, contains_all, set, date, yes_no, decline, all: see
+# eval/graders.py). Don't copy a question from the log word for word: write the family.
+#
+# Run them with:
+#     uv run eval run --label mine --questions questions_mine.yaml --repeats 2
+#
+# An example, from a group that is NOT the biggest one (the shift that runs past midnight):
+#
+# - id: m01
+#   type: shift revenue
+#   question: What was the revenue of the Friday 30 October shift?
+#   answer: EUR 1,288.30 (orders until 01:00 on Saturday count for Friday; house rules)
+#   grading:
+#     type: number
+#     value: 1288.30
+#     tolerance: 0.01
+[]

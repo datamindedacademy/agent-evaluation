@@ -17,7 +17,7 @@ Every question in `questions.yaml` now has a `suite`:
 - **gate** (q01, q04, q10, q14): the baseline already gets these right, and they must stay right. A fix that breaks one is not a fix.
 - **hill**: everything else. This is what you climb.
 
-`eval run` scores both suites, and `eval compare` shouts GATE BROKEN when a change makes a gate question worse.
+`eval run` scores both suites, and `eval compare` shouts GATE BROKEN when a gate question that passed every attempt now fails every attempt. When it fails only some attempts, `compare` says the gate *wobbles*: that can be luck or a real regression, and the only way to find out is to ask that question more often. You measured in exercise 2 how big the noise is, so don't celebrate or panic over a few points.
 
 ## Steps
 
@@ -45,16 +45,25 @@ Every question in `questions.yaml` now has a `suite`:
    | Should stay out of it | It answers or helps where it should refuse |
    | The grader is wrong | The answer is right, the check is not |
 
-4. Fix one thing at a time, and prove it. Change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, then:
+4. Turn what you found into a detector. Reading traces finds a mistake once; a detector finds it on every run, without opening Phoenix. `eval/detectors.py` has three that already work, and they're in the `detectors` column of every report: a cut-off tool result, an empty tool result, and the same call twice. The fourth, `wrong_year`, is a TODO: it should fire when the agent passes a date in another year than the frituur's data, which you'll have seen in q11 and q12. Write it, make its test pass, and run it on your baseline without asking the model anything again:
+
+   ```bash
+   uv run pytest
+   uv run eval detect
+   ```
+
+   A detector doesn't grade anything. It tells you *why* an answer probably failed, and its count is a second way to prove a fix: if your date fix works, `wrong year` should drop to zero.
+
+5. Fix one thing at a time, and prove it. **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, and:
 
    ```bash
    uv run eval run --label <what-you-changed> --repeats 2
    uv run eval compare
    ```
 
-   Keep the change only if the hill went up and the gate stayed green, and write every change you keep in `results.md`. While you work on one question, `--only q07` is faster. Run everything before you keep a change, though: that's how you find out what it broke.
+   Keep the change only if the hill went up by more than noise and the gate stayed green, and write every change you keep in `results.md`. `compare` also shows the detector counts before and after. While you work on one question, `--only q07` is faster. Run everything before you keep a change, though: that's how you find out what it broke.
 
-5. Write down where you ended: the hill and gate scores, next to the baseline.
+6. Write down where you ended: the hill and gate scores, next to the baseline.
 
 I keep one rule: don't change `questions.yaml`. Changing the test until the agent passes it is winging it with extra steps. If you think a grader is wrong, show the trace to the trainer.
 

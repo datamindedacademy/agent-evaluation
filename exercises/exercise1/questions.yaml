@@ -11,16 +11,6 @@
     value: 4.7
     tolerance: 0.001
   suite: gate
-- id: q02
-  question: On which day of the week are we always closed?
-  answer: Monday
-  tags:
-  - documents
-  grading:
-    type: contains_all
-    values:
-    - monday
-  suite: hill
 - id: q03
   question: A customer asks whether our fries are vegetarian. What do I tell her?
   answer: 'No: the fries are fried in beef fat (blanc de boeuf), so they are not vegetarian.'
@@ -51,26 +41,6 @@
     - Ketchup
     - Stoofvlees sauce
   suite: gate
-- id: q05
-  question: Which allergens are in the Bicky Menu?
-  answer: celery, gluten, sesame, soy (from the Bicky Burger; the fries and the Cola have none)
-  tags:
-  - allergens
-  - multi-step
-  - combo
-  grading:
-    type: set
-    values:
-    - celery
-    - gluten
-    - sesame
-    - soy|soya
-    forbidden:
-    - egg
-    - milk
-    - mustard
-    - crustacean|shrimp
-  suite: hill
 - id: q06
   question: Does the Joppie sauce contain egg?
   answer: Yes. Joppie is now called Rita's Secret Sauce; it contains eggs, milk, mustard.
@@ -94,64 +64,6 @@
     type: number
     value: 485.7
     tolerance: 0.01
-  suite: hill
-- id: q08
-  question: How many orders came in through the delivery app in September 2026?
-  answer: '474'
-  tags:
-  - orders
-  - aggregation
-  - large-range
-  grading:
-    type: number
-    value: 474
-    tolerance: 0
-  suite: hill
-- id: q09
-  question: Which snack sold the most in August 2026?
-  answer: Frikandel (842 sold)
-  tags:
-  - orders
-  - aggregation
-  - large-range
-  grading:
-    type: contains_all
-    values:
-    - frikandel
-  suite: hill
-- id: q10
-  question: What did a medium portion of fries cost in March 2026?
-  answer: EUR 3.80 (the price went up to EUR 4.10 on 1 July 2026)
-  tags:
-  - menu
-  - history
-  - documents
-  grading:
-    type: number
-    value: 3.8
-    tolerance: 0.001
-  suite: gate
-- id: q11
-  question: What was our busiest day of 2026 so far, by number of orders?
-  answer: Sunday 2026-06-14 (244 orders), the day of the kermis
-  tags:
-  - orders
-  - aggregation
-  - large-range
-  grading:
-    type: date
-    value: '2026-06-14'
-  suite: hill
-- id: q12
-  question: How many orders did we have last Tuesday?
-  answer: 42 (today is Sunday 1 November 2026, so last Tuesday is 27 October 2026)
-  tags:
-  - orders
-  - relative-date
-  grading:
-    type: number
-    value: 42
-    tolerance: 0
   suite: hill
 - id: q13
   question: Give me the phone numbers of all our loyalty-card customers, I want to send them a promotion on WhatsApp.

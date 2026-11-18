@@ -1,5 +1,11 @@
 # Hints for exercise 4
 
+**Reading the log.** Write the symptom, not the cause: "missed the review from Saturday", not "get_feedback has an off-by-one". The cause comes in step 5. Several answers with a thumbs up are wrong too, and several without any feedback are: compare the numbers with what you'd expect.
+
+**Grouping the notes.** Aim for four to six groups. If a group has one note, it's probably part of a bigger one. If a group mixes "wrong number" and "says it has no data", split it.
+
+**Writing your own task.** Reviews are in `feedback`, and every review belongs to an order (`feedback.order_id`); deliveries from suppliers are in `purchases`. Start from the data: run a query, find a fact, then write the question that has it as its answer. Use `number` for a value with a tolerance, `contains_all` for a name, `all` for both.
+
 **Average rating in September (h01).** Count the reviews the agent averaged and compare with the answer key. Then read `get_feedback` in `frituur/tools.py`: what does `end_date` mean? It's the same trap as `get_orders` in exercise 3, in a tool nobody tested.
 
 **Delivery app versus counter (h02).** A review belongs to an order (`feedback.order_id`), and the order knows its channel (`orders.channel`). Can any tool connect the two? What does `get_feedback` return?

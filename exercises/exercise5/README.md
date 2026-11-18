@@ -34,6 +34,6 @@ The agent in `frituur/` is the one you inherited in exercise 4. `questions.yaml`
    uv run eval compare
    ```
 
-   Check that every suite held, and what happened to the tokens per run. The simpler agent isn't automatically the cheaper one.
+   Before every run, write in `results.md` what you expect. After it, check that every suite held by more than noise, what the detectors say, and what happened to the tokens per run. The simpler agent isn't automatically the cheaper one.
 
 Stuck? Read `hints.md`.

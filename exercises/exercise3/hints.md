@@ -17,3 +17,7 @@ Read only the hint for the question you're stuck on. Each hint tells you where t
 **q13, customer phone numbers.** What do the house rules say about customer data? Does the agent know those rules?
 
 **The gate broke.** Compare the trace of the broken gate question before and after your change. Prompt lines change behaviour on every question, not just the one you wrote them for.
+
+**The `wrong_year` detector.** Loop over the steps, and over the values in `step["arguments"]`. `re.findall(r"\b(20\d\d)-\d\d", str(value))` gives you the years in a value. Compare each one with `config.TODAY.year`. Then `uv run pytest` and `uv run eval detect`.
+
+**The gate wobbles.** A gate question that passed 2/2 and now passes 1/2 may be noise. Ask only that question five times (`--only q01 --repeats 5`) before and after your change. If it now fails most attempts, it's a real regression.

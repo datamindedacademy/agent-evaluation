@@ -2,7 +2,7 @@
 
 Rita runs Frituur 't Visserke, and the answers she needs are spread over a till, a pile of documents and her own memory. She wants an assistant that she and her staff can ask during a busy shift: what's on the menu and what it costs, now or before the July price increase. When a customer at the counter asks about allergens or whether the fries are vegetarian, the assistant has to get it right, because a wrong answer can make someone sick. On Monday mornings Rita wants the numbers: revenue on a given day, orders through the delivery app, best-selling snacks, the busiest day, and what that delivery app costs her. It also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
 
-The 15 questions in `questions.yaml` are the ones Rita and her staff ask. You check whether the assistant answers them correctly, the way most people test an agent: ask, read, decide. I want you to feel what that costs, because you pay it again after every change.
+The 8 questions in `questions.yaml` are some of the ones Rita and her staff ask. You check whether the assistant answers them correctly, the way most people test an agent: ask, read, decide. I want you to feel what that costs, because you pay it again after every change.
 
 Work in this folder:
 
@@ -15,7 +15,7 @@ cd exercises/exercise1
 | `frituur/agent.py` | The agent loop and its system prompt |
 | `frituur/tools.py` | The tools the agent can call |
 | `frituur/tracing.py` | Sends every run to Phoenix as a trace |
-| `questions.yaml` | 15 questions with their answer keys |
+| `questions.yaml` | 8 questions with their answer keys |
 | `results.md` | Where you write down your scores |
 | `../world/` | The frituur's database and documents |
 
@@ -27,7 +27,7 @@ cd exercises/exercise1
    uv run frituur ask "How much does a large portion of fries cost?"
    ```
 
-2. Ask all 15 questions, then judge every answer yourself against the answer key. Press `t` to see the tool calls behind an answer.
+2. Ask all 8 questions, then judge every answer yourself against the answer key. Press `t` to see the tool calls behind an answer.
 
    ```bash
    uv run frituur run --label baseline
@@ -42,7 +42,7 @@ cd exercises/exercise1
 
    Write down how long that change took you.
 
-4. The only way to know whether it broke anything is to run and judge all 15 again:
+4. The only way to know whether it broke anything is to run and judge all 8 again:
 
    ```bash
    uv run frituur run --label friendlier
@@ -50,4 +50,4 @@ cd exercises/exercise1
    uv run frituur runs     # compare your runs
    ```
 
-   Compare how long the change took with how long checking it took. Now picture doing this for every prompt tweak, every new tool and every new model.
+   Compare how long the change took with how long checking it took. Now picture doing this for every prompt tweak, every new tool and every new model, on 50 questions instead of 8, and each of them three times, because the agent doesn't give the same answer twice.

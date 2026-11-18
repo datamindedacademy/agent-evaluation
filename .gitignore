@@ -10,3 +10,5 @@ source-material/
 wip.md
 .env
 runs/
+# exercise 4: notes from `uv run eval log`
+log_notes.yaml

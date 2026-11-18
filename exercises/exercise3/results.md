@@ -4,11 +4,13 @@ Every change gets proven with data. Copy your earlier rows from `../exercise2/re
 
 ## Scores
 
-| Run | Change | Hill pass rate | Gate pass rate | pass^2 |
-|---|---|---|---|---|
-| baseline | - | | | |
-| | | | | |
-| | | | | |
+Fill in the two "before" columns **before** you run.
+
+| Run | Change | I expect | I undo it if | Hill pass rate | Gate pass rate | pass^2 | Detectors | Kept? |
+|---|---|---|---|---|---|---|---|---|
+| baseline | - | - | - | | | | | - |
+| | | | | | | | | |
+| | | | | | | | | |
 
 ## What went wrong, and why
 

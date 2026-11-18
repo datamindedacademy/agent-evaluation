@@ -10,6 +10,7 @@ Every attempt ends as one of three outcomes:
 """
 
 import json
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
@@ -19,6 +20,7 @@ from pathlib import Path
 import yaml
 
 from eval.annotations import annotate
+from eval.detectors import detect
 from eval.graders import grade
 from frituur import config, tracing
 from frituur.agent import run_agent
@@ -45,7 +47,10 @@ def outcome_of(grading: dict, answer: str, error: str | None) -> tuple[str, str]
         return "error", error[:200]
     if answer.startswith("(the agent stopped"):
         return "fail", "token budget used up" if "token budget" in answer else "too many steps"
-    g = grade(grading, answer.split(CUT_OFF_NOTE)[0])
+    try:
+        g = grade(grading, answer.split(CUT_OFF_NOTE)[0])
+    except Exception as exc:  # e.g. the LLM judge couldn't be reached: not the agent's fault
+        return "error", f"the grader crashed: {exc}"[:200]
     return ("pass" if g.passed else "fail"), g.reason
 
 
@@ -72,6 +77,7 @@ def run_eval(
             result = future.result()
             outcome, reason = outcome_of(q["grading"], result.answer, result.error)
             item = {"id": q["id"], "attempt": attempt, "outcome": outcome, "reason": reason, **asdict(result)}
+            item["detectors"] = detect(item["steps"], result.answer)
             attempts.append(item)
             if on_done:
                 on_done(item)
@@ -144,6 +150,8 @@ def summarise(run: dict) -> dict:
             for suite in sorted(set(suites.values()))
         },
         "errors": sum(a["outcome"] == "error" for a in attempts),
+        # How many attempts each detector fired on (see eval/detectors.py).
+        "detectors": dict(Counter(name for a in attempts for name in a.get("detectors", []))),
         "input_tokens": sum(a["input_tokens"] for a in attempts),
         "output_tokens": sum(a["output_tokens"] for a in attempts),
         "seconds": run["run_seconds"],

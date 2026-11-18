@@ -42,11 +42,13 @@ uv run phoenix serve    # then open http://localhost:6006
 | Exercise | What you do |
 |---|---|
 | [1. Winging it](exercises/exercise1/README.md) | Judge the agent's answers by hand, change one line, judge them all again |
-| [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders against your own verdicts, repeat every question |
-| [3. Climb the hill, keep the gate green](exercises/exercise3/README.md) | Read the traces, find out why answers are wrong, fix the agent, prove every fix |
-| [4. Real users showed up](exercises/exercise4/README.md) | Test the tuned agent on questions nobody tuned for, and find out what was overfitted |
+| [2. Let the data do the checking](exercises/exercise2/README.md) | Grade with code, check the graders against your own verdicts, measure how big the noise is |
+| [3. Climb the hill, keep the gate green](exercises/exercise3/README.md) | Read the traces, turn a failure into a detector, fix the agent, prove every fix beyond noise |
+| [4. Real users showed up](exercises/exercise4/README.md) | Read a week of real use, write tasks from it, find out what was overfitted, and put the gate in CI |
 | [5. Simplify the agent](exercises/exercise5/README.md) (bonus) | Clean up eleven overlapping tools and a prompt full of facts, and prove nothing broke |
-| [6. Test the guard rails](exercises/exercise6/README.md) (bonus) | Red-team the agent, test every guard rail on its own, and label every result with what produced it |
+| [6. Test the guard rails](exercises/exercise6/README.md) (bonus) | Red-team the agent, measure what it refuses that it shouldn't, test every guard rail on its own, and label every result with what produced it |
+
+To do the same for your own agent, [`exercises/take-home/`](exercises/take-home/) has a checklist and a CI workflow that runs the gate on every pull request.
 
 Each exercise folder is a complete project. Run its commands from inside that folder with `uv run frituur ...`. The database and the documents are shared, in `exercises/world/`.
 
