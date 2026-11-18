@@ -15,14 +15,14 @@ Everyone works on the same agent: an assistant for Rita, who runs Frituur 't Vis
 
 | Exercise                               | Time      | Lesson                                                                              | Slides                     |
 |----------------------------------------|-----------|-------------------------------------------------------------------------------------|----------------------------|
-| 1. Winging it                          | 20 min    | Checking by hand doesn't scale: the change takes seconds, checking it takes minutes | 20-25                      |
-| 2. Let the data do the checking        | 30 min    | Code graders, false pass vs false fail, grader tests, noise, pass@k vs pass^k       | 25-27, 46-51, 53-54, 57-58 |
+| 1. Winging it                          | 10 min    | Checking by hand doesn't scale: the change takes seconds, checking it takes minutes | 20-25                      |
+| 2. Let the data do the checking        | 20 min    | Code graders, false pass vs false fail, grader tests, noise, pass@k vs pass^k       | 25-27, 46-51, 53-54, 57-58 |
 | 3. Climb the hill, keep the gate green | 45 min    | Read traces, name the failure, write a detector, fix one thing, prove it beyond noise | 26, 35-45                |
 | 4. Real users showed up                | 40 min    | Error analysis of a production log, tasks from real users, overfitting, a gate in CI | 17-21, 28-33               |
 | 5. Simplify the agent (bonus)          | 30-45 min | Clean up a grown agent and prove nothing broke, including the cost                  | 27                         |
 | 6. Test the guard rails (bonus)        | 50 min    | Red-team the agent, measure over-refusal, test every guard rail without the model, version every result | 14, 25, 48-49, 57, 61-64 |
 
-The main path (exercises 1 to 4) takes about 135 minutes, ten more than before the November 2026 rework. Exercise 1 gave up ten minutes by judging 8 questions instead of 15. Exercise 2 now measures the noise, exercise 3 has a detector and exercise 4 has error analysis.
+The main path (exercises 1 to 4) takes about 115 minutes, ten more than before the November 2026 rework. Exercise 1 gave up ten minutes by judging 8 questions instead of 15. Exercise 2 now measures the noise, exercise 3 has a detector and exercise 4 has error analysis.
 
 ## Layout
 
