@@ -8,9 +8,9 @@ Copy your exercise 1 rows from `../exercise1/results.md`.
 |---|---|---|---|---|
 | Ex 1 | baseline | /8 | - | |
 | Ex 1 | friendlier | /8 | | |
-| Ex 2 | baseline, graded by code, 3 repeats | pass rate: (range: ) pass@3: pass^3: | - | |
-| Ex 2 | the same again, nothing changed | pass rate: (range: ) pass@3: pass^3: | - | |
-| Ex 2 bonus | friendlier, 3 repeats | pass rate: (range: ) pass@3: pass^3: | | |
+| Ex 2 | baseline, graded by code, 2 repeats | pass rate: pass@2: pass^2: | - | |
+| Ex 2 | the same again, nothing changed | pass rate: pass@2: pass^2: | - | |
+| Ex 2 bonus | friendlier, 2 repeats | pass rate: pass@2: pass^2: | | |
 
 ## The graders
 

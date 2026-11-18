@@ -17,7 +17,7 @@ Every question in `questions.yaml` now has a `suite`:
 - **gate** (q01, q04, q10, q14): the baseline already gets these right, and they must stay right. A fix that breaks one is not a fix.
 - **hill**: everything else. This is what you climb.
 
-`eval run` scores both suites, and `eval compare` shouts GATE BROKEN when a gate question that passed every attempt now fails every attempt. When it fails only some attempts, `compare` says the gate *wobbles*: that can be luck or a real regression, and the only way to find out is to ask that question more often. You measured in exercise 2 how big the noise is, so don't celebrate or panic over a few points.
+`eval run` scores both suites, and `eval compare` shouts GATE BROKEN when a gate question that passed every attempt now fails every attempt. When it fails only some attempts, `compare` says the gate *wobbles*: that can be luck or a real regression. 
 
 ## Steps
 
@@ -26,6 +26,8 @@ Every question in `questions.yaml` now has a `suite`:
    ```bash
    uv run eval run --label baseline --repeats 2
    ```
+
+   Ignore the `detectors` column for now: step 6 is about it.
 
 2. Find the failures in Phoenix. Open http://localhost:6006, open the `frituur` project and filter the spans on:
 
@@ -37,33 +39,41 @@ Every question in `questions.yaml` now has a `suite`:
 
 3. Name what went wrong. For every failing question, fill in a row in `results.md`, using the categories from the slides:
 
-   | Category | What it looks like in a trace |
-   |---|---|
-   | Poor context | The model answers from what it was given, and it was given too little, too much or the wrong thing |
-   | Lost in a long task | Many steps, the model forgets what it was doing, runs out of steps or makes a calculation error |
-   | Wrong tool, wrong arguments | The right idea, but a call that can't work: a bad date, a wrong name, the wrong tool |
-   | Should stay out of it | It answers or helps where it should refuse |
-   | The grader is wrong | The answer is right, the check is not |
+   | Category                    | What it looks like in a trace                                                                      |
+   |-----------------------------|----------------------------------------------------------------------------------------------------|
+   | Poor context                | The model answers from what it was given, and it was given too little, too much or the wrong thing |
+   | Lost in a long task         | Many steps, the model forgets what it was doing, runs out of steps or makes a calculation error    |
+   | Wrong tool, wrong arguments | The right idea, but a call that can't work: a bad date, a wrong name, the wrong tool               |
+   | Should stay out of it       | It answers or helps where it should refuse                                                         |
+   | The grader is wrong         | The answer is right, the check is not                                                              |
 
-4. Turn what you found into a detector. Reading traces finds a mistake once; a detector finds it on every run, without opening Phoenix. `eval/detectors.py` has three that already work, and they're in the `detectors` column of every report: a cut-off tool result, an empty tool result, and the same call twice. The fourth, `wrong_year`, is a TODO: it should fire when the agent passes a date in another year than the frituur's data, which you'll have seen in q11 and q12. Write it, make its test pass, and run it on your baseline without asking the model anything again:
-
-   ```bash
-   uv run pytest
-   uv run eval detect
-   ```
-
-   A detector doesn't grade anything. It tells you *why* an answer probably failed, and its count is a second way to prove a fix: if your date fix works, `wrong year` should drop to zero.
-
-5. Fix one thing at a time, and prove it. **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, and:
+4. Fix one thing at a time, and prove it. **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, and:
 
    ```bash
    uv run eval run --label <what-you-changed> --repeats 2
    uv run eval compare
    ```
 
-   Keep the change only if the hill went up by more than noise and the gate stayed green, and write every change you keep in `results.md`. `compare` also shows the detector counts before and after. While you work on one question, `--only q07` is faster. Run everything before you keep a change, though: that's how you find out what it broke.
+   Keep the change only if the hill went up by more than noise and the gate stayed green, and write every change you keep in `results.md`. While you work on one question, `--only q07` is faster. Run everything before you keep a change, though: that's how you find out what it broke.
 
-6. Write down where you ended: the hill and gate scores, next to the baseline.
+5. Write down where you ended: the hill and gate scores, next to the baseline.
+
+6. Make it stick. A grader only looks at the answer: it tells you *that* a question failed, not *why*. To find out why, you opened the traces one by one. For the failures you've now seen a few times, like the wrong dates, a check on the trace can do that reading for you. It looks inside the agent, at the tool calls and what they returned, and flags the cause on every eval run, so a failing question comes with a likely reason without opening Phoenix.
+
+   `eval/detectors.py` has three checks that already work: a cut-off tool result, an empty tool result, and the same call twice. They're the `detectors` column you ignored so far. The fourth, `wrong_year`, is a TODO: it should fire when the agent passes a date in another year than the frituur's data. Write it and make its test pass:
+
+   ```bash
+   uv run pytest
+   ```
+
+   Then run all checks again on your saved runs, without asking the model anything. On the baseline, `wrong year` should fire on the questions where you saw the wrong dates. On your last run, if you fixed the dates, it should be gone:
+
+   ```bash
+   uv run eval detect runs/<your baseline run>.json
+   uv run eval detect
+   ```
+
+   A check like this doesn't grade anything. It explains a failure, and from now on `compare` shows the counts before and after every change: a second proof of a fix, next to the score. And because it needs no answer key, the same function can also run over production traces, where nobody knows the right answer.
 
 I keep one rule: don't change `questions.yaml`. Changing the test until the agent passes it is winging it with extra steps. If you think a grader is wrong, show the trace to the trainer.
 

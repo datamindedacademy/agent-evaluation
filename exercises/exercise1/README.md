@@ -1,8 +1,14 @@
 # Winging it (exercise 1)
 
-Rita runs Frituur 't Visserke, and the answers she needs are spread over a till, a pile of documents and her own memory. She wants an assistant that she and her staff can ask during a busy shift: what's on the menu and what it costs, now or before the July price increase. When a customer at the counter asks about allergens or whether the fries are vegetarian, the assistant has to get it right, because a wrong answer can make someone sick. On Monday mornings Rita wants the numbers: revenue on a given day, orders through the delivery app, best-selling snacks, the busiest day, and what that delivery app costs her. It also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
+Rita runs Frituur 't Visserke, and the answers she needs are spread over her crm system, a pile of documents and her own memory. 
+She wants an assistant that she and her staff can ask during a busy shift: what's on the menu and what it costs. 
+When a customer at the counter asks about allergens or whether the fries are vegetarian, the assistant has to get it right. 
+On Monday mornings Rita wants the numbers: revenue on a given day, orders through the delivery app, best-selling snacks, the busiest day, and what that delivery app costs her. 
+Finally, it also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
 
-The 8 questions in `questions.yaml` are some of the ones Rita and her staff ask. You check whether the assistant answers them correctly, the way most people test an agent: ask, read, decide. I want you to feel what that costs, because you pay it again after every change.
+The 8 starting questions in `questions.yaml` are some of the ones Rita and her staff ask. 
+You check whether the assistant answers them correctly, the way most people test an agent: ask, read, decide. 
+I want you to feel how this works if you do not have an evaluation suite.
 
 Work in this folder:
 
@@ -10,14 +16,22 @@ Work in this folder:
 cd exercises/exercise1
 ```
 
-| Path | What it is |
-|---|---|
-| `frituur/agent.py` | The agent loop and its system prompt |
-| `frituur/tools.py` | The tools the agent can call |
+## Code structure
+
+Two files matter: `frituur/agent.py` and `frituur/tools.py`.
+`run_agent()` in `agent.py` is the whole agent: it sends the question and `SYSTEM_PROMPT` to the model, runs the tools the model asks for, adds their results to the conversation, and repeats until the model answers without asking for a tool.
+
+`tools.py` holds the seven tools: `get_menu`, `get_allergens`,...
+Each one is a plain Python function that reads the database or a document, and the `TOOLS` list at the bottom gives the model a name and a description for each; the model only ever sees that description, never the code.
+
+| Path                 | What it is                            |
+|----------------------|---------------------------------------|
+| `frituur/agent.py`   | The agent loop and its system prompt  |
+| `frituur/tools.py`   | The tools the agent can call          |
 | `frituur/tracing.py` | Sends every run to Phoenix as a trace |
-| `questions.yaml` | 8 questions with their answer keys |
-| `results.md` | Where you write down your scores |
-| `../world/` | The frituur's database and documents |
+| `questions.yaml`     | 8 questions with their answer keys    |
+| `results.md`         | Where you write down your scores      |
+| `../world/`          | The frituur's database and documents  |
 
 ## Steps
 

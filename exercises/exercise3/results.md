@@ -6,11 +6,11 @@ Every change gets proven with data. Copy your earlier rows from `../exercise2/re
 
 Fill in the two "before" columns **before** you run.
 
-| Run | Change | I expect | I undo it if | Hill pass rate | Gate pass rate | pass^2 | Detectors | Kept? |
-|---|---|---|---|---|---|---|---|---|
-| baseline | - | - | - | | | | | - |
-| | | | | | | | | |
-| | | | | | | | | |
+| Run | Change | I expect | I undo it if | Hill pass rate | Gate pass rate | pass^2 | Kept? |
+|---|---|---|---|---|---|---|---|
+| baseline | - | - | - | | | | - |
+| | | | | | | | |
+| | | | | | | | |
 
 ## What went wrong, and why
 
@@ -18,3 +18,12 @@ Fill in the two "before" columns **before** you run.
 |---|---|---|---|
 | | | | |
 | | | | |
+
+## Checks on the trace
+
+| Detector | Baseline | My last run |
+|---|---|---|
+| cut-off result | | |
+| empty result | | |
+| same call twice | | |
+| wrong year | | |

@@ -61,7 +61,7 @@ I measured all the numbers below on qwen3-32b via OpenRouter, pinned to DeepInfr
 
 ### Shared eval pieces (exercises 2-6)
 
-- `eval/stats.py`: the bootstrap range around every pass rate (resampling questions, fixed seed), and whether a difference between two runs is more than noise (paired bootstrap). `compare` calls a question `better`/`WORSE` only for a clear flip, meaning every attempt on both sides with at least two attempts each. Otherwise it says `better?`/`worse?`. In exercises 3-6 the gate says GATE BROKEN only on a clear flip and *gate wobbles* otherwise.
+- `eval/stats.py`: tells a real change apart from a wobble, per question. There is deliberately no confidence interval: the noise participants measure themselves (two runs, nothing changed) is the bar a change has to clear. `compare` calls a question `better`/`WORSE` only for a clear flip, meaning every attempt on both sides with at least two attempts each. Otherwise it says `better?`/`worse?`. In exercises 3-6 the gate says GATE BROKEN only on a clear flip and *gate wobbles* otherwise.
 - `uv run eval grade` counts false passes and false fails separately, not only agreements.
 - `tests/test_graders.py`: grader unit tests, including an `xfail` for the known weakness of the number grader (any number may match).
 - From exercise 3: `eval/detectors.py` (trace detectors: cut-off result, empty result, same call twice, wrong year), shown in every report, in `compare`, and as Phoenix annotations (`detector: <name>`). `uv run eval detect` runs them again on a saved run without model calls. `uv run eval gate` runs a suite and exits with code 1 unless every question passes every attempt (`--min-rate` lowers that).
@@ -88,12 +88,12 @@ Code can do the checking in seconds. A grader is a classifier that you have to c
 
 ### What they do
 
-1. Grade the baseline with `uv run eval run --repeats 3`. The report shows a 95% range next to the pass rate.
+1. Grade the baseline with `uv run eval run --repeats 2`.
 2. Run `uv run eval grade` on their exercise 1 run, to see where the code graders disagree with their own verdicts, counted as false passes and false fails. They copy every disagreement into `tests/test_graders.py`.
 3. Write `grade_decline`, the one TODO. Two tests in `tests/test_graders.py` fail until it's written (test first).
-4. Run the exact same thing again (`--label baseline-again`) and `eval compare`. Nothing changed, so every difference is noise. Then compare pass@3 with pass^3.
+4. Run the exact same thing again (`--label baseline-again`) and `eval compare`. Nothing changed, so every difference is noise. Then compare pass@2 with pass^2.
 
-The bonus repeats the chatty prompt with `eval compare`, which now says whether the drop is more than noise, or adds their own questions with `eval sql`.
+The bonus repeats the chatty prompt with `eval compare`, to see whether the drop is bigger than the noise they measured, or adds their own questions with `eval sql`.
 
 ### Solution
 
@@ -101,7 +101,7 @@ The bonus repeats the chatty prompt with `eval compare`, which now says whether 
 
 The one disagreement is deliberate. q04's grader fails "Ketchup and Stoofvlees sauce do not contain mustard", because the answer mentions a forbidden sauce. That's a false fail, and the case to discuss in step 2. Ask which mistake hurts Rita more on allergens: a false fail costs a re-check, a false pass puts a wrong allergen answer in front of a customer. `test_number_does_not_pass_by_luck` (an `xfail`) is the false pass they can't see in their own labels: an answer that lists many numbers can contain the right one by accident.
 
-The noise step is the new centrepiece. With 15 questions and 3 repeats, two runs of the unchanged baseline should differ by several points **[re-measure]**. The paired bootstrap range in `compare` will almost always include zero, and that is the lesson: most "improvements" people celebrate after one run are inside this range. On 2 repeats the gate questions wobble now and then, which is why exercise 3 separates *gate wobbles* from GATE BROKEN.
+The noise step is the new centrepiece. With 15 questions and 2 repeats, two runs of the unchanged baseline should differ by several points **[re-measure]**. That is the lesson: most "improvements" people celebrate after one run are smaller than this. If someone asks for statistics: the noise has two sources, the model answering differently (more repeats steady each question) and which questions you happened to pick (only more questions help). A bootstrap over questions gives a confidence interval for the second; we leave it out to keep the focus on run-to-run noise. On 2 repeats the gate questions wobble now and then, which is why exercise 3 separates *gate wobbles* from GATE BROKEN.
 
 The baseline graded by code scores about 2/15 raw, and about 4/15 with the decline solution and q04 counted right. The hand-judged 6/15 differs because the model varies between runs, which is what step 4 shows.
 
@@ -113,7 +113,7 @@ Participants improve the agent from traces instead of guesses, and prove every f
 
 ### What they do
 
-They run a traced baseline and filter Phoenix on `annotations['correct'].label == 'fail'`. They read the failing traces and sort every failure into a slide category. Then they write the `wrong_year` detector (slides 44-45, "detectors you can write this week") and run it on their baseline with `uv run eval detect`, without model calls. After that they fix one thing at a time. Before each run they write in `results.md` what they expect and what would make them undo it. They prove each fix with `eval compare`, which shows the detector counts before and after and flags GATE BROKEN or *gate wobbles*. They may not change `questions.yaml`. `hints.md` says where to look per question, for when they're stuck after 20 minutes.
+They run a traced baseline and filter Phoenix on `annotations['correct'].label == 'fail'`. They read the failing traces and sort every failure into a slide category. Then they fix one thing at a time. Before each run they write in `results.md` what they expect and what would make them undo it. They prove each fix with `eval compare`, which flags GATE BROKEN or *gate wobbles*. They may not change `questions.yaml`. Only at the end, once they have fixed the dates by reading traces, do they write the `wrong_year` detector (slides 44-45, "detectors you can write this week"): a check that looks inside the agent, so a failing question comes with a likely cause on every eval run, without opening Phoenix. Because it needs no answer key, the same check could also run over production traces. They run it with `uv run eval detect` on their baseline run (it fires) and on their last run (it's gone), without model calls. The detectors column is in every report from the start; the README tells them to ignore it until step 6. `hints.md` says where to look per question, for when they're stuck after 20 minutes.
 
 The detector solution is `exercise4/eval/detectors.py`. On the baseline, expect `cut-off result` on q08, q09, q11 and q15 (a month of orders hits the 250 limit), `empty result` on q07 (same start and end date) and q06 ("Joppie"), and `wrong year` on q11 and q12 when the model guesses 2023 or 2024 **[re-measure]**. The date fix should bring `wrong year` to zero, and an aggregation tool should do the same for `cut-off result`. A detector count that drops is trace-level proof of a fix, next to the score.
 

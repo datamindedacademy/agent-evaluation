@@ -33,11 +33,6 @@ def _pct(x: float | None) -> str:
     return "-" if x is None else f"{x:.0%}"
 
 
-def _range(rows: list[dict]) -> str:
-    r = stats.pass_rate_range(rows)
-    return "" if r is None else f" (95% range {r[0]:.0%}-{r[1]:.0%})"
-
-
 CHANGE_MARK = {
     "better": "[green]better[/]",
     "worse": "[red]WORSE[/]",
@@ -103,11 +98,10 @@ def _print_run(run: dict) -> None:
     s, k = run["summary"], run["repeats"]
     rows = evaluate.per_question(run)
     for suite, sc in s.get("by_suite", {}).items():
-        in_suite = [row for qid, row in rows.items() if suites.get(qid) == suite]
-        console.print(f"{suite:>8}: pass rate {_pct(sc['pass_rate'])}{_range(in_suite)}   pass^{k} {_pct(sc['pass_hat_k'])}")
+        console.print(f"{suite:>8}: pass rate {_pct(sc['pass_rate'])}   pass^{k} {_pct(sc['pass_hat_k'])}")
     flaky = [qid for qid, row in rows.items() if stats.flaky(row)]
     console.print(
-        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]{_range(list(rows.values()))}   pass@{k} {_pct(s['pass_at_k'])}   "
+        f"Pass rate [bold]{_pct(s['pass_rate'])}[/]   pass@{k} {_pct(s['pass_at_k'])}   "
         f"pass^{k} {_pct(s['pass_hat_k'])}   errors {s['errors']}   "
         f"{s['input_tokens']:,} in + {s['output_tokens']:,} out tokens   {s['seconds']}s"
     )
@@ -173,7 +167,6 @@ def cmd_compare(args: argparse.Namespace) -> None:
     for suite in sorted(set(sb.get("by_suite", {})) & set(sa.get("by_suite", {}))):
         rate_b, rate_a = sb["by_suite"][suite]["pass_rate"], sa["by_suite"][suite]["pass_rate"]
         console.print(f"{suite:>10}: {_pct(rate_b)} -> [bold]{_pct(rate_a)}[/]")
-    _print_difference(rows_b, rows_a)
     _print_detectors(sb, sa)
     if broken_gate:
         console.print(f"[bold red]The gate broke on {', '.join(broken_gate)}: this change made something worse that worked.[/]")
@@ -185,6 +178,7 @@ def cmd_compare(args: argparse.Namespace) -> None:
     console.print(f"{'tokens':>10}: {tokens_b:,} -> {tokens_a:,}")
     console.print("[dim]better/WORSE: a clear flip, every attempt on both sides. "
                   "better?/worse?: the question wobbles, so this can be luck.[/]")
+    console.print("[dim]A pass rate that moved is only a change if it moved more than between two runs where nothing changed.[/]")
     _print_what_changed(before.get("versions", {}), after.get("versions", {}))
 
 
@@ -203,18 +197,14 @@ def _print_what_changed(before: dict, after: dict) -> None:
         console.print(table)
 
 
-def _print_difference(rows_b: dict, rows_a: dict) -> None:
-    """Is the difference in pass rate more than noise?"""
-    d = stats.difference_range(rows_b, rows_a)
-    if d is None:
-        return
-    diff, low, high = d
-    console.print(f"{'difference':>10}: [bold]{diff:+.0%}[/] (95% range {low:+.0%} to {high:+.0%}): {stats.verdict(d)}")
-
-
 def cmd_grade(args: argparse.Namespace) -> None:
     keys = {q["id"]: q["grading"] for q in evaluate.load_questions(args.questions)}
     run = evaluate.load_run(args.run)
+    if "results" not in run:  # an `eval run` file: graded by code already, no verdicts of yours in it
+        raise SystemExit("This is an `eval run` file, with no verdicts of yours to compare with. "
+                         "Pass the run you judged by hand in exercise 1: ../exercise1/runs/<run>.json")
+    if not any(item.get("verdict") for item in run["results"]):
+        raise SystemExit("You haven't judged this run yet. In ../exercise1, run: uv run frituur judge")
     table = Table("question", "you", "grader", "grader's reason")
     # A grader is a classifier, and it can be wrong in two ways that cost different things.
     counts = {"agree": 0, "false pass": 0, "false fail": 0}

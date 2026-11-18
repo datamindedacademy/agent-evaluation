@@ -27,7 +27,7 @@ What you did with Rita's assistant, as a list to work through for your own agent
 - [ ] Ask every task at least three times.
 - [ ] Run the same thing twice without changing anything. The difference is your noise: a change has to beat it.
 - [ ] Report pass^k (passed every time) for what users rely on, not only pass@k.
-- [ ] Look at the range around the score, not only at the score.
+- [ ] With few tasks, every one counts for several points. More tasks make the score steadier; more repeats make each task steadier.
 
 ## 5. Two suites, and a gate in CI
 
