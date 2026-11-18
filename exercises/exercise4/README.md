@@ -1,6 +1,9 @@
 # Real users showed up (exercise 4)
 
-At the end of exercise 3 the assistant scored well on its 15 questions, and Rita started using it for real. It has been live for a week now. Business is fine, but the reviews are slipping, so Rita wants to improve her customer service. Nobody tested whether the assistant can help with that, and nobody knows exactly what she and her staff ask it. Every question they asked is in the traces, though, and `production_log.yaml` holds all of them.
+At the end of exercise 3 the assistant scored well on its 15 questions, and Rita started using it for real. 
+It has been live for a week now. Business is fine, but the reviews are slipping, so Rita wants to improve her customer service. 
+Nobody tested whether the assistant can help with that, and nobody knows exactly what she and her staff ask it. 
+Every question they asked is in the traces, though, and `production_log.yaml` holds nine of them.
 
 Same frituur, same data, new kinds of questions.
 
@@ -12,16 +15,16 @@ cd exercises/exercise4
 
 The agent in this folder is the result of exercise 3, built by a colleague. It climbed the hill, and you inherited it. If you'd rather test your own agent from exercise 3, run the same commands from `../exercise3` and add `--questions ../exercise4/<file>.yaml` to the runs on other question files.
 
-| Path | What it is |
-|---|---|
-| `production_log.yaml` | Every question of the first week of real use, with the answer, the tool calls and the thumbs up or down |
-| `questions_mine.yaml` | Where you write your own tasks |
-| `questions_heldout.yaml` | Four tasks a colleague wrote from the same log |
-| `questions_bonus.yaml`, `judge_check.yaml` | The LLM-judge bonus |
+| Path                                       | What it is                                                                                              |
+|--------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| `production_log.yaml`                      | Nine questions from the first week of real use, with the answer, the tool calls and the thumbs up or down |
+| `questions_mine.yaml`                      | Where you write your own tasks                                                                          |
+| `questions_heldout.yaml`                   | Four tasks a colleague wrote from the same log                                                          |
+| `questions_bonus.yaml`, `judge_check.yaml` | The LLM-judge bonus                                                                                     |
 
 ## Steps
 
-1. Get the score you'd report. Run the questions the agent was tuned on:
+1. Get the score you'd report. This uses the solution of exercise 3 to create a baseline for the known questions. Run the questions the agent was tuned on:
 
    ```bash
    uv run eval run --label tuned --repeats 2

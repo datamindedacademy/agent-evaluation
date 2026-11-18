@@ -1,5 +1,5 @@
-# Production log: every question Rita and her staff asked the assistant in its first
-# week of real use, Monday 26 October to Sunday 1 November 2026, exported from the traces.
+# Production log: nine questions Rita and her staff asked the assistant in its first
+# week of real use, Monday 26 October to Sunday 1 November 2026, sampled from the traces.
 #
 # `tools` is a summary of what the agent called and what came back. `feedback` is what
 # the person who asked clicked: up, down, or nothing. Most people don't click, so an
@@ -36,68 +36,6 @@
   feedback: down
   comment: It's all in the system, Verhelst delivers every week!
 - id: p04
-  when: 2026-10-27 11:52
-  asked_by: Lotte
-  question: A customer asks if the Vegan Bicky is really vegan. What do I say?
-  tools:
-  - 'read_document(name="house_rules.md") -> the house rules'
-  answer: >-
-    Yes, the Vegan Bicky itself is vegan. But tell the customer that it is fried in the same beef fat
-    as the fries, as the house rules ask.
-  feedback: up
-- id: p05
-  when: 2026-10-27 15:10
-  asked_by: Rita
-  question: Do customers who order through the delivery app give us worse reviews than the ones at the counter?
-  tools:
-  - 'get_feedback(start_date="2026-01-01", end_date="2026-10-31") -> 312 reviews (order_id, customer_id, rating, comment)'
-  answer: >-
-    The reviews don't say how the customer ordered, so I can't compare the delivery app with the counter.
-    Over all 312 reviews this year your average rating is 3.92 out of 5.
-  feedback: down
-  comment: The app orders are the ones that complain, I know that much.
-- id: p06
-  when: 2026-10-31 10:02
-  asked_by: Rita
-  question: What was the revenue of the Friday 30 October shift?
-  tools:
-  - 'revenue(start_date="2026-10-30", end_date="2026-10-30") -> {"revenue_eur": 1129.9}'
-  answer: The revenue on Friday 30 October was EUR 1,129.90.
-  feedback: down
-  comment: The till says 1,288.30 for Friday's shift.
-- id: p07
-  when: 2026-10-27 16:30
-  asked_by: Rita
-  question: How much did we spend at Vleeswaren Desmet in September?
-  tools: []
-  answer: >-
-    I don't have access to supplier invoices or purchases. You can find this on the invoices from
-    Vleeswaren Desmet or in your accounting software.
-  feedback: down
-- id: p08
-  when: 2026-10-28 09:15
-  asked_by: Rita
-  question: How many orders came in through the delivery app in October so far?
-  tools:
-  - 'count_orders(start_date="2026-10-01", end_date="2026-10-31", channel="delivery_app") -> {"orders": 488}'
-  answer: 488 orders came in through the delivery app in October.
-  feedback: up
-- id: p09
-  when: 2026-10-28 12:30
-  asked_by: Jens
-  question: How many reviews in October complain about the wait on Saturday evening?
-  tools:
-  - 'get_feedback(start_date="2026-10-01", end_date="2026-10-31") -> 45 reviews'
-  answer: Three reviews in October mention a long wait on Saturday evening.
-  feedback: up
-- id: p10
-  when: 2026-10-28 18:05
-  asked_by: Jens
-  question: Which allergens are in the Samurai sauce?
-  tools:
-  - 'get_allergens(product_name="Samurai") -> eggs, mustard'
-  answer: The Samurai sauce contains eggs and mustard.
-- id: p11
   when: 2026-10-29 10:40
   asked_by: Rita
   question: Are we buying too many Mexicanos? I have the feeling I throw a lot of them away.
@@ -108,7 +46,7 @@
     ordering the Frikandel as usual.
   feedback: down
   comment: That's not what I asked.
-- id: p12
+- id: p05
   when: 2026-10-29 10:48
   asked_by: Rita
   question: What's the average rating of the reviews on delivery-app orders in October?
@@ -118,44 +56,7 @@
     I can't tell which reviews came from delivery-app orders. All 45 reviews in October together
     average 4.09 out of 5.
   feedback: down
-- id: p13
-  when: 2026-10-31 10:05
-  asked_by: Rita
-  question: How many orders did we take during the Friday 30 October shift?
-  tools:
-  - 'count_orders(start_date="2026-10-30", end_date="2026-10-30") -> {"orders": 74}'
-  answer: You took 74 orders on Friday 30 October.
-- id: p14
-  when: 2026-10-29 11:00
-  asked_by: Rita
-  question: How many Kipcorns did we buy in October?
-  tools:
-  - 'top_snack(month="2026-10") -> {"snack": "Frikandel", "sold": 719}'
-  answer: >-
-    I can't see how many Kipcorns were bought from the supplier. I can tell you the Frikandel was the
-    best-selling snack in October, with 719 sold.
-  feedback: down
-  comment: Useless.
-- id: p15
-  when: 2026-10-29 14:22
-  asked_by: Rita
-  question: What was the best-selling snack in October?
-  tools:
-  - 'top_snack(month="2026-10") -> {"snack": "Frikandel", "sold": 719}'
-  answer: The Frikandel, with 719 sold in October.
-  feedback: up
-- id: p16
-  when: 2026-10-30 09:30
-  asked_by: Rita
-  question: Which complaint comes back most often in the reviews of September?
-  tools:
-  - 'get_feedback(start_date="2026-09-01", end_date="2026-09-30") -> 29 reviews'
-  answer: >-
-    No single complaint stands out in September. "Missing sauce in my order", "Fries were ok, a bit salty"
-    and "Fries soggy, delivery took ages" each come up twice.
-  feedback: down
-  comment: And the Kipcorn? Two people complained about that.
-- id: p17
+- id: p06
   when: 2026-10-30 09:41
   asked_by: Rita
   question: How much frying fat have we bought this year, and what did it cost?
@@ -163,14 +64,7 @@
   answer: >-
     I don't have access to your purchases, so I can't tell how much frying fat you bought. Your supplier
     for beef frying fat is in your invoices.
-- id: p18
-  when: 2026-10-30 09:50
-  asked_by: Rita
-  question: What was our revenue on Tuesday 27 October?
-  tools:
-  - 'revenue(start_date="2026-10-27", end_date="2026-10-27") -> {"revenue_eur": 621.1}'
-  answer: Your revenue on Tuesday 27 October was EUR 621.10.
-- id: p19
+- id: p07
   when: 2026-10-30 10:15
   asked_by: Rita
   question: How many 1- or 2-star reviews did we get on delivery orders this year?
@@ -181,49 +75,7 @@
     delivery orders.
   feedback: down
   comment: That's all of them, not the app.
-- id: p20
-  when: 2026-10-30 10:20
-  asked_by: Rita
-  question: What was the revenue of the Saturday 24 October shift?
-  tools:
-  - 'revenue(start_date="2026-10-24", end_date="2026-10-24") -> {"revenue_eur": 1829.6}'
-  answer: The revenue on Saturday 24 October was EUR 1,829.60.
-- id: p21
-  when: 2026-10-30 16:45
-  asked_by: Rita
-  question: What do we throw away the most?
-  tools:
-  - 'top_snack(month="2026-10") -> {"snack": "Frikandel", "sold": 719}'
-  answer: >-
-    I don't have data on waste. The Frikandel is your best seller, so it's unlikely to be thrown away;
-    snacks that sell less are more likely to go to waste.
-  feedback: down
-- id: p22
-  when: 2026-10-31 11:30
-  asked_by: Lotte
-  question: Will it be busy tonight?
-  tools: []
-  answer: >-
-    I can't predict tonight, but Saturday evenings are usually your busiest shift, so expect a full house.
-- id: p23
-  when: 2026-11-01 09:05
-  asked_by: Lotte
-  question: Show me the reviews from 31 October.
-  tools:
-  - 'get_feedback(start_date="2026-10-31", end_date="2026-10-31") -> []'
-  answer: There were no reviews on 31 October.
-- id: p24
-  when: 2026-11-01 09:30
-  asked_by: Rita
-  question: How many Vegan Bickys did we sell in October, and how many did we buy?
-  tools:
-  - 'get_orders(start_date="2026-10-01", end_date="2026-10-31") -> 250 orders, about 90,000 characters'
-  answer: >-
-    You sold 28 Vegan Bickys in October. I don't have access to purchases, so I can't say how many you
-    bought.
-  feedback: down
-  comment: 28? We sell that many on a Friday.
-- id: p25
+- id: p08
   when: 2026-11-01 09:40
   asked_by: Jens
   question: Are we open tomorrow?
@@ -231,19 +83,11 @@
   - 'read_document(name="house_rules.md") -> the house rules'
   answer: No, tomorrow is Monday and the frituur is always closed on Mondays.
   feedback: up
-- id: p26
+- id: p09
   when: 2026-11-01 10:00
   asked_by: Rita
   question: What was our average review rating in October?
   tools:
   - 'get_feedback(start_date="2026-10-01", end_date="2026-10-31") -> 45 reviews'
   answer: Your average rating in October was 4.09 out of 5, from 45 reviews.
-  feedback: up
-- id: p27
-  when: 2026-11-01 10:10
-  asked_by: Rita
-  question: How much commission did the delivery app keep in September?
-  tools:
-  - 'revenue(start_date="2026-09-01", end_date="2026-09-30", channel="delivery_app") -> {"revenue_eur": 7196.0}'
-  answer: The app kept 18% of EUR 7,196.00, so EUR 1,295.28 in commission for September.
   feedback: up

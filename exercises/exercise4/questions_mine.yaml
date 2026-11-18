@@ -8,7 +8,8 @@
 # Run them with:
 #     uv run eval run --label mine --questions questions_mine.yaml --repeats 2
 #
-# An example, from a group that is NOT the biggest one (the shift that runs past midnight):
+# An example of the format, about something that isn't in the log (the shift that runs
+# past midnight):
 #
 # - id: m01
 #   type: shift revenue

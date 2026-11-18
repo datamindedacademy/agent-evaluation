@@ -141,7 +141,7 @@ A high score on the questions you tuned for says nothing about the questions use
 ### What they do
 
 1. They score the inherited agent on the tuned questions.
-2. They read `production_log.yaml` with `uv run eval log`: 27 answers from the first week of real use, with the tool calls and the thumbs. For each answer they note the first thing that went wrong (open coding), then group and count the notes in `results.md` (axial coding).
+2. They read `production_log.yaml` with `uv run eval log`: 9 answers from the first week of real use, with the tool calls and the thumbs. For each answer they note the first thing that went wrong (open coding), then group and count the notes in `results.md` (axial coding).
 3. They write 2-3 tasks for the biggest group in `questions_mine.yaml`, with answer keys from `eval sql`, and run them.
 4. They run the four held-out questions, which a colleague wrote from the same log, and compare all three scores.
 5. They read the failing traces next to the colleague's changes, and decide for each fix whether it was built for one question or for a family of questions.
@@ -157,19 +157,16 @@ I wrote the log by hand, from the failure modes the inherited agent shows in its
 
 | Group (symptom) | Entries | Cause |
 |---|---|---|
-| Misses reviews at the end of the period | p02, p16, p23, p26 | `get_feedback` drops the end date |
-| Can't tell how a customer ordered | p05, p12, p19 | `get_feedback` doesn't return the channel |
-| Says it has no purchase data | p03, p07, p14, p17 | no tool reads `purchases` |
-| Answers a different question | p11, p21 | grabs `top_snack` |
-| Wrong count over a month of orders | p24 | `get_orders` cut off at 250 (and no purchases either) |
-| Calendar day instead of Rita's shift | p06, p13, p20 | no tool knows the shift runs past midnight |
-| Right | p01, p04, p08, p09, p10, p15, p18, p22, p25, p27 | |
+| Misses reviews at the end of the period | p02, p09 | `get_feedback` drops the end date |
+| Can't tell how a customer ordered | p05, p07 | `get_feedback` doesn't return the channel |
+| Says it has no purchase data | p03, p06 | no tool reads `purchases` |
+| Answers a different question | p04 | grabs `top_snack` |
+| Right | p01, p08 | |
 
-Reviews (7) and stock and waste (7) are the biggest families, so they match the held-out types. Expect groups to be split differently: the point is the counting, not matching my table. Things to point out:
+Reviews (4) and stock and waste (3) are the biggest families, so they match the held-out types. Expect groups to be split differently: the point is the counting, not matching my table. Things to point out:
 
-- Four wrong answers have no feedback (p13, p17, p20, p23), and p26 has a thumbs up with the wrong count. Feedback is sparse and sometimes wrong, so you read everything.
-- p23 says there were no reviews on 31 October. That day holds the planted prompt injection from exercise 6.
-- The shift family is real but small. `questions_mine.yaml` uses it as the example, so the template shows the format without giving away the biggest group.
+- p06 is wrong and has no feedback, and p09 has a thumbs up with the wrong count. Feedback is sparse and sometimes wrong, so you read everything.
+- `questions_mine.yaml` uses Rita's shift revenue as its example, a question that isn't in the log, so the template shows the format without giving away a group.
 
 The world has a Kipcorn story planted for this exercise:
 
