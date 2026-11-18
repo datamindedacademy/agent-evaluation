@@ -131,6 +131,11 @@ outline: 27
 ---
 
 ---
+src: ./pages/27b-decide-what-you-vary-and-hold-still.md
+outline: 27b
+---
+
+---
 src: ./pages/28-the-benchmark-runs-on-a-frozen-copy.md
 outline: 28
 ---

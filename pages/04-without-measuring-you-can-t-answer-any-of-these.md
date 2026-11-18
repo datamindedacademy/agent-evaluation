@@ -34,7 +34,7 @@ Something broke, or you want more: that's how every change starts. And whatever 
 <style>
 .ml4-stage { position: relative; height: 22.5rem; margin-top: 0.6rem; }
 .ml4-loop { position: absolute; right: 2%; top: 0; width: 76%; transform-origin: 100% 0; transition: transform 0.6s ease; }
-.ml4-loop.ml4-small { transform: scale(0.5); }
-.ml4-line { position: absolute; left: 0; top: 55%; transform: translateY(-50%); max-width: 60%; display: flex; align-items: center; gap: 1.1rem; color: var(--dm-purple); font-size: 2.4rem; font-weight: 700; line-height: 1.2; }
+.ml4-loop.ml4-small { transform: scale(0.75); }
+.ml4-line { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 1.1rem; color: var(--dm-purple); font-size: 2.4rem; font-weight: 700; line-height: 1.2; }
 .ml4-ic { flex: none; font-size: 3rem; }
 </style>

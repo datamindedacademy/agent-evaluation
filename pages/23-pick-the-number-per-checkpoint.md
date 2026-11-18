@@ -17,6 +17,8 @@ On the on-call agent you need two of these numbers, for different checkpoints of
 
 [click] So decide per checkpoint which number you read, before you look at the result: who or what stands between the agent's step and the real world?
 
+One caveat: pass@k and pass^k assume the trials are independent of each other, and shared state, a cache or a reused result breaks that.
+
 Source: Anthropic, Demystifying evals for AI agents, 9 Jan 2026, https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents (pass@k when one success matters, pass^k when consistency matters).
 -->
 

@@ -14,7 +14,7 @@ On the on-call agent: the late-load question climbs the hill, from failing to pa
 [click] And the old incidents in the gate still pass, every one, several trials each. Better where you aimed, nothing else broke; now you merge, and you can answer the analyst.
 -->
 
-<svg class="dg mt-6" viewBox="0 0 860 236" style="max-height: 16rem">
+<svg class="dg mt-6" viewBox="0 0 740 236">
   <defs>
     <marker id="arr-33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#080635"/></marker>
   </defs>
@@ -30,7 +30,7 @@ On the on-call agent: the late-load question climbs the hill, from failing to pa
 
   <!-- click 1: the gate row, every old incident passes, several trials each -->
   <g v-click="1">
-    <line x1="0" y1="100" x2="860" y2="100" style="stroke:var(--dm-card-border);stroke-width:1.5"/>
+    <line x1="0" y1="100" x2="740" y2="100" style="stroke:var(--dm-card-border);stroke-width:1.5"/>
     <text x="0" y="152" class="dg-cap" style="font-size:16px;font-weight:700;fill:var(--dm-navy)">GATE</text>
     <rect x="72" y="118" width="8" height="52" style="fill:var(--dm-navy)"/>
     <rect x="128" y="118" width="8" height="52" style="fill:var(--dm-navy)"/>

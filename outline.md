@@ -335,9 +335,19 @@
 - **Section**: Many tasks
 - **Beat**: problem
 - **Title**: The score moved, and you changed nothing
-- **Narrative**: You run the benchmark on Monday: eight of ten. On Tuesday, without touching anything: six of ten. [click] Everything moves. A new partition landed in the warehouse. The orchestrator's API got an update. Even a pinned model id holds only the weights still; the serving around it can shift. [click] So decide what you vary and what you hold still. You vary what you're testing: the instructions, the tools, the model. [click] You hold everything else still: **pin** the model version and the API version, **snapshot** the data, keep the test set fixed. [click] What you can't freeze, you repeat; and you record everything, so later you can tell which was which.
-- **Visual**: `loop: broken`. State 01: two score chips "Mon 8/10" and "Tue 6/10", grey "no change" between them. Click 1: three small moving things with shuffle icons: new partition, API update, model serving. Click 2: a VARY column in violet: instructions, tools, model. Click 3: a HOLD STILL column in navy: model version (pin), API version (pin), data (snapshot), test set. Click 4: a line at the bottom: "Can't freeze it? Repeat it. Record everything." `clicks: 4`.
-- **Linked content**: Anthropic Claude API docs, Model IDs and versioning, https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions ("Anthropic does not update the weights or configuration of an existing model ID"; "Model weights are fixed for a given ID, but the serving infrastructure around the model can change over time"). Parts bin: `07-hold-still-repeat-record.md`, `24-change-or-world.md`.
+- **Narrative**: You run the benchmark on Monday: eight of ten. On Tuesday, without touching anything: six of ten. [click] Everything moves. A new partition landed in the warehouse. The orchestrator's API got an update. Even a pinned model id holds only the weights still; the serving around it can shift.
+- **Visual**: `loop: broken`. State 01: two score chips "Mon 8/10" and "Tue 6/10", grey "you changed nothing" between them; the two flipped tasks in coral (illustrative). Click 1: three small moving things: new partition, API update, model serving, and "which one flipped them?". `clicks: 1`.
+- **Linked content**: Anthropic Claude API docs, Model IDs and versioning, https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions ("Anthropic does not update the weights or configuration of an existing model ID"; "Model weights are fixed for a given ID, but the serving infrastructure around the model can change over time"). Parts bin: `24-change-or-world.md`.
+- **TODO**: none
+
+## 27b. Decide what you vary and what you hold still
+
+- **Section**: Many tasks
+- **Beat**: problem
+- **Title**: Decide what you vary and what you hold still
+- **Narrative**: So decide what you vary and what you hold still. [click] You vary what you're testing: the instructions, the tools, the model. [click] You hold everything else still: **pin** the model version and the API version, **snapshot** the data, keep the test set fixed. [click] What you can't freeze, you repeat; and you record everything, so later you can tell which was which.
+- **Visual**: `loop: broken`. Click 1: a VARY column in violet: instructions, tools, model. Click 2: a HOLD STILL column in navy: model version (pin), API version (pin), data (snapshot), test set. Click 3: a line at the bottom: "Can't freeze it? Repeat it. Record everything." `clicks: 3`.
+- **Linked content**: Parts bin: `07-hold-still-repeat-record.md`.
 - **TODO**: none
 
 ## 28. The benchmark runs on a frozen copy
