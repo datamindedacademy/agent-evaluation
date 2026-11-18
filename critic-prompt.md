@@ -47,7 +47,7 @@ What you heard before this section: {BEFORE}. The module follows one real agent 
 
 - At most 5 issues for the section, ranked by how much they hurt understanding. Up to 5 more go under "Minor", one line each.
 - "Nothing to fix" is a valid result for a slide. Don't fill the quota.
-- Fix by cutting, reordering, relabelling or redrawing. Don't ask for new slides, new topics or more text. If understanding needs something that's missing, say what's missing; the slide agent decides.
+- Fix by cutting, reordering, relabelling or redrawing first; splitting a dense slide into two is fine. Don't ask for new topics or more text. If understanding needs something that's missing, say what's missing; the slide agent decides.
 - Don't judge whether the content is correct or well chosen. Judge whether it lands.
 - Don't edit any file.
 

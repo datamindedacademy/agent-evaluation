@@ -95,12 +95,12 @@ const stages = [
 .dma-tile-small { display: inline-flex; white-space: nowrap; gap: 0.8rem; }
 .dma-tile-small .dma-tag { margin: 0 0 0 0.3rem; }
 .dma-tile-one { display: inline-block; width: 16rem; }
-.dma-cap { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; letter-spacing: 0.14em; color: var(--dm-purple); margin: 1rem 0 0.4rem; }
+.dma-cap { font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--dm-purple); margin: 1rem 0 0.4rem; }
 /* the cap of a row appears with its first cell, never alone */
 .dma-cap:has(+ .dma-grid > .dma-cell.slidev-vclick-hidden:first-child) { visibility: hidden; }
 .dma-cell { border-radius: 8px; padding: 0.7rem 1rem; font-size: 1.05rem; line-height: 1.3; }
 .dma-cell-small { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
-.dma-look { background: var(--dm-authentic); border-left: 4px solid var(--dm-purple); font-weight: 700; }
+.dma-look { background: var(--dm-authentic); color: var(--dm-purple); font-weight: 700; }
 .dma-graded { background: var(--dm-navy); color: #fff; font-weight: 700; }
 .dma-scale { margin-top: 1rem; }
 /* rows 2: four rows on one slide, so everything sits closer */

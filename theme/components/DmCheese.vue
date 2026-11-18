@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Swiss cheese (Reason's model): three slices, AUTOMATED TESTS, BETA TESTER SESSIONS, PRODUCTION, each a slab drawn in perspective (a skewed rounded parallelogram with a visible edge), on a diagonal from top left to bottom right. Built on slide 8, back grey on 26 and small on 28. One component so the geometry never drifts. The component draws the slices only; pages put their labels, tags and chips in the default slot, drawn on top in the same coordinates.
+// The Swiss cheese (Reason's model): three slices, BENCHMARK, BETA TESTERS, PRODUCTION, each a slab drawn in perspective (a skewed rounded parallelogram with a visible edge), on a diagonal from top left to bottom right. Slide 40. One component so the geometry never drifts. The component draws the slices only; pages put their labels, tags and chips in the default slot, drawn on top in the same coordinates.
 // Canvas 860 wide. A slice is about 105 x 164 from its top-left corner (labels go below y 225). Spread (8, clicks 1-3): top-left corners 94,0 · 379,24 · 664,48 (centres x 145, 430, 715, the three label columns). Merged (8 click 4, 26, 28): 272,-6 · 379,22 · 486,50 (centres x 323, 430, 537). The through-holes of slices 1 and 2 sit on one line in the merged stack: 318,78 · 425,106; the problem stops on production's face at 532,134.
 import { computed } from 'vue'
 
@@ -26,8 +26,8 @@ const SPREAD = [[94, 0], [379, 24], [664, 48]]
 const MERGED = [[272, -6], [379, 22], [486, 50]]
 // per slice: the through-hole [x, y, r] and the shallow holes, in face coordinates; slices 1 and 2 share the through-hole spot so the holes line up in the stack, production is solid there
 const SLICES = [
-  { label: 'AUTOMATED TESTS', hole: [75, 62, 19], pits: [[118, 26, 10], [30, 28, 7], [116, 90, 12], [30, 94, 6]] },
-  { label: 'BETA TESTER SESSIONS', hole: [75, 62, 19], pits: [[28, 92, 11], [122, 32, 8], [40, 24, 5], [124, 92, 6]] },
+  { label: 'BENCHMARK', hole: [75, 62, 19], pits: [[118, 26, 10], [30, 28, 7], [116, 90, 12], [30, 94, 6]] },
+  { label: 'BETA TESTERS', hole: [75, 62, 19], pits: [[28, 92, 11], [122, 32, 8], [40, 24, 5], [124, 92, 6]] },
   { label: 'PRODUCTION', hole: [112, 80, 17], pits: [[38, 30, 11], [30, 94, 7], [120, 30, 6], [76, 98, 5]] },
 ]
 const rect = `M${R} 0 H${W - R} A${R} ${R} 0 0 1 ${W} ${R} V${H - R} A${R} ${R} 0 0 1 ${W - R} ${H} H${R} A${R} ${R} 0 0 1 0 ${H - R} V${R} A${R} ${R} 0 0 1 ${R} 0 Z`
@@ -80,7 +80,7 @@ const viewBox = computed(() => props.view ?? (props.single ? '-3 -3 110 167' : '
       </g>
     </template>
     <g v-if="!single" class="dch-arrow" :class="{ on: arrow && merged }">
-      <text :x="P[2][0] + 4" :y="P[2][1] + 11" text-anchor="middle" style="font-size:30px;font-weight:700;fill:#fc6b51">✗</text>
+      <path :d="`M${P[2][0] - 5} ${P[2][1] - 9} l18 18 M${P[2][0] + 13} ${P[2][1] - 9} l-18 18`" style="fill:none;stroke:#fc6b51;stroke-width:4;stroke-linecap:round" />
     </g>
     <slot />
   </svg>

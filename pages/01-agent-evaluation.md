@@ -1,13 +1,14 @@
 ---
 layout: cover
 outline: 1
+tag: 'The question'
 date: AI Academy
 ---
 
 # Agent evaluation
 
-Did it do the job, and is the next version better?
+You changed your agent. Did it work?
 
 <!--
-Welcome. This morning, for about an hour and a half: how to change an agent with confidence, whether you fix something or add a feature.
+Welcome. For the next hour and a half, one question: you fixed a bug in your agent, or added a feature. How do you know it worked? By the end you can set up a first evaluation of your own agent, and in the lab you build one.
 -->

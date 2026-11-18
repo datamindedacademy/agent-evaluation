@@ -41,7 +41,7 @@
 /* Diagrams: inline SVG in the clean Atlas style (S21-S26). See patterns.md for usage. */
 .dg { width: 100%; height: auto; overflow: visible; font-family: 'DM Sans', Arial, sans-serif; }
 .dg text { font-size: 13px; fill: var(--dm-navy); }
-.dg .dg-cap { font-family: ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.14em; fill: var(--dm-purple); }
+.dg .dg-cap { font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 0.08em; fill: var(--dm-purple); }
 .dg .dg-note { font-size: 11px; fill: var(--dm-muted); }
 .dg .dg-node rect { fill: #fff; stroke: var(--dm-purple); stroke-width: 1.2; }
 .dg .dg-solid rect { fill: var(--dm-navy); stroke: none; }
@@ -60,12 +60,12 @@
 
 /* "In practice: Atlas" pill, next to the section tag. Set with `atlas: true` in the slide frontmatter. */
 .dm-atlas-tag {
-  font-family: ui-monospace, Menlo, monospace; font-size: 0.55rem; letter-spacing: 0.14em;
+  font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 0.55rem; letter-spacing: 0.08em;
   color: var(--dm-purple); background: var(--dm-authentic); border-radius: 999px; padding: 0.2rem 0.6rem;
 }
 
 /* Borrowed-agent pill, same family as the Atlas pill but grey. Set with `agent: refund` or `agent: analyst`. */
 .dm-agent-tag {
-  font-family: ui-monospace, Menlo, monospace; font-size: 0.55rem; letter-spacing: 0.14em;
+  font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 0.55rem; letter-spacing: 0.08em;
   color: var(--dm-muted); background: var(--dm-gray); border-radius: 999px; padding: 0.2rem 0.6rem;
 }

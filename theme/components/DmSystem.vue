@@ -56,7 +56,7 @@ const viewBox = computed(() => props.view ?? (props.compact ? '-4 4 868 306' : '
 
 <style>
 .dg.dsy .dsy-box rect { fill: #fff; stroke: var(--dm-navy); stroke-width: 1.6; }
-.dg.dsy .dsy-cap { font-family: ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: 0.14em; fill: var(--dm-navy); }
+.dg.dsy .dsy-cap { font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.08em; fill: var(--dm-navy); }
 .dg.dsy .dsy-cap-big { font-size: 26px; text-anchor: middle; }
 .dg.dsy .dsy-sub { font-size: 17px; fill: var(--dm-navy); }
 .dg.dsy .dsy-ln { fill: none; stroke-width: 1.6; }

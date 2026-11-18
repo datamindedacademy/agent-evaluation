@@ -498,3 +498,18 @@ Usage lines (round 9): born violet on slide 7, one column per click, in the orde
 
 <div class="flex flex-wrap gap-3 mt-10"><DmHard kind="expert" /><DmHard kind="tasks" /><DmHard kind="answers" /><DmHard kind="moves" /><DmHard kind="steps" /></div>
 <div v-click class="flex flex-wrap gap-3 mt-6"><DmHard kind="expert" grey /><DmHard kind="tasks" grey /><DmHard kind="answers" grey /><DmHard kind="moves" grey /><DmHard kind="steps" grey /></div>
+
+---
+layout: default
+tag: Patterns
+---
+
+# Recap: <span class="dm-accent">DmRecap</span>
+
+<!--
+Pattern 18. DmRecap is the recap slide: three numbered recall lines on the left, each with a miniature of the diagram the section showed (a 200 x 80 inline SVG in slot t1, t2 or t3, same palette, simplified), the loop on the right with the section's station lit (EvalLoop compact), and a navy TRADE-OFF strip at the last click (slot trade). The earlier lines stay at full contrast; only the newest line's number and thumbnail turn violet.
+
+Props: uid, loop ('broken' | 'why' | 'fix' | 'better', the lit station), part ('test' | 'grader', optional, the chip under "Does it work?"), rows ([title, tail][] of three), n (pass $clicks). The page sets clicks: 4 and drops `loop:` from its frontmatter, because the loop is on the slide. Used on the four recaps (pages 15, 24, 29, 37).
+-->
+
+<div class="mt-10" style="color: var(--dm-muted)">See the four recap pages.</div>
