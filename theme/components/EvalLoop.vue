@@ -11,12 +11,14 @@ const props = defineProps<{
   part?: 'test' | 'grader' // with current="broken", compact: the part named under the question (the grader implies the test set ticked)
   next?: K | 'grader' // remember slides: the station marked NEXT, the ones before it ticked; 'grader': Does it work? lit, the test set ticked, the grader NEXT
   done?: number // stations ticked in order (4: all, the closing arc navy too, slide 54)
-  fix?: boolean // the short line under Fix it: what the other module did (44, 45)
+  fix?: boolean | string // the short line under Fix it: true = the team's fix (Part 2), a string = that text (23: "other modules")
+  team?: boolean // Part 2: the hub is the knowledge agent, "In production · about 6,000 users"; default (Part 1) a generic "Your agent · in production"
   filled?: number // slide 55: stations ticked and filled with what the team did, in order (0-4)
   again?: boolean // the on-ramp lit, Does it work? lit again, earlier ticks and texts fade (55)
   compact?: boolean // the track only, cropped, with the lit or next question (or the hub) in the middle: the corner of goal and remember slides
   grey?: boolean // the callback: labels and hub in grey (55); with compact, the whole loop grey (16)
-  ground?: boolean // compact, slide 6: a violet bar under the track, "Can we measure it?", the ground under the loop; the hub grey
+  ground?: boolean // compact, slide 4: two violet blocks under the track, test set and grader, the ground every station stands on; the hub grey
+  base?: 'test' | 'grader' // with ground: only that block violet, the other grey (9: test set, 13: grader)
 }>()
 
 const keys: K[] = ['broken', 'why', 'fix', 'better']
@@ -54,6 +56,7 @@ const chev = ['M488 108 L502 120 L488 132', 'M838 218 L850 232 L862 218', 'M512 
 
 const ramp = computed(() => !props.compact && (build.value ? s.value >= (props.rampFirst ? 1 : 5) : !!props.again))
 const filledMode = computed(() => props.filled !== undefined)
+const fixText = computed(() => typeof props.fix === 'string' ? props.fix : FIX_LINE)
 const fixLine = computed(() => props.fix || (props.filled ?? 0) >= 3)
 
 // compact: what the middle of the loop shows
@@ -78,7 +81,7 @@ const hub = computed(() => {
 
 // slide 55: what the team did at each station (Fix it gets FIX_LINE under its label)
 const fills = [
-  { i: 0, x: 110, y: 104, end: true, lines: [['ev', '‘Misses the 2023 paper’'], ['les', 'A task with an answer key']] },
+  { i: 0, x: 110, y: 104, end: true, lines: [['ev', '‘Misses the 2023 paper’'], ['les', 'A task with a reference']] },
   { i: 1, x: 890, y: 98, end: false, lines: [['ev evl-mono', 'fetch_document never called'], ['les', 'Read the trace,'], ['les', 'name the mistake']], chip: 'Phoenix' },
   { i: 3, x: 110, y: 300, end: true, lines: [['nv', 'Same snapshot: old ✗, new ✓'], ['nv', '41 / 41 still pass'], ['les', 'Several runs, a label']] },
 ] as const
@@ -110,9 +113,7 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
     <g v-if="ramp">
       <template v-if="filledMode">
         <path d="M-300 40 H100 C190 40 205 120 276 120" class="evl-ramp" :marker-end="`url(#evl-${uid})`"/>
-        <text x="-300" y="-52" class="evl-rtext">Something is broken · We want more</text>
-        <text x="-300" y="-16" class="evl-rline">It learns to share or run code:</text>
-        <text x="-300" y="16" class="evl-rline">go round again, new tasks first</text>
+        <text x="-300" y="-16" class="evl-rtext">Go round again, new tasks first</text>
       </template>
       <template v-else>
         <path d="M-20 90 H110 C190 90 205 120 276 120" class="evl-ramp" :marker-end="`url(#evl-${uid})`"/>
@@ -121,14 +122,14 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
       </template>
     </g>
 
-    <!-- the hub: the knowledge agent in production -->
+    <!-- the hub: your agent in production (team: the knowledge agent) -->
     <g v-if="hub" :class="`evl-hub evl-hub-${hub}`">
       <rect x="310" y="190" width="380" height="84" rx="20"/>
-      <foreignObject x="328" y="206" width="52" height="52"><div class="evl-fo"><i class="i-ph-books-bold"/></div></foreignObject>
+      <foreignObject x="328" y="206" width="52" height="52"><div class="evl-fo"><i :class="team ? 'i-ph-books-bold' : 'i-ph-robot-bold'"/></div></foreignObject>
       <template v-if="compact"><text x="396" y="246" class="evl-htitle" style="font-size:40px">In production</text></template>
       <template v-else>
-        <text x="396" y="226" class="evl-htitle">In production</text>
-        <text x="396" y="257" class="evl-hsub">about 6,000 users</text>
+        <text x="396" y="226" class="evl-htitle">{{ team ? 'In production' : 'Your agent' }}</text>
+        <text x="396" y="257" class="evl-hsub">{{ team ? 'about 6,000 users' : 'in production' }}</text>
       </template>
     </g>
 
@@ -142,10 +143,12 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
       </g>
     </g>
 
-    <!-- slide 6: the ground under the loop -->
+    <!-- slide 4: the ground under the loop, the test set and the grader -->
     <g v-if="compact && ground">
-      <rect x="150" y="416" width="700" height="96" rx="20" class="evl-ground"/>
-      <text x="500" y="478" class="evl-gtext">Can we measure it?</text>
+      <g v-for="(b, i) in [['test', 'test set'], ['grader', 'grader']]" :key="b[0]" :class="{ 'evl-gdim': base && base !== b[0] }">
+        <rect :x="150 + i * 358" y="416" width="342" height="96" rx="20" class="evl-ground"/>
+        <text :x="321 + i * 358" y="478" class="evl-gtext">{{ b[1] }}</text>
+      </g>
     </g>
 
     <!-- the stations -->
@@ -159,10 +162,10 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
         <template v-if="!compact">
           <text :y="g.y < 200 ? -68 : 88" class="evl-label">{{ g.t }}</text>
           <text v-if="g.k === 'fix'" y="122" class="evl-sub">other modules</text>
-          <text v-if="g.k === 'fix' && fixLine" y="156" class="evl-sub evl-fixline" :class="{ 'evl-faded': again }">{{ FIX_LINE }}</text>
+          <text v-if="g.k === 'fix' && fixLine" y="156" class="evl-sub evl-fixline" :class="{ 'evl-faded': again }">{{ fixText }}</text>
         </template>
         <text v-if="compact && names" :y="g.y < 200 ? -60 : 80" class="evl-name">{{ g.t }}</text>
-        <text v-if="compact && g.k === 'fix' && fix" :y="names ? 118 : 92" class="evl-sub evl-fixline" style="font-size:28px">{{ FIX_LINE }}</text>
+        <text v-if="compact && g.k === 'fix' && fix" :y="names ? 118 : 92" class="evl-sub evl-fixline" style="font-size:28px">{{ fixText }}</text>
       </g>
     </g>
 
@@ -185,6 +188,7 @@ const viewBox = computed(() => props.compact ? (names.value ? '136 8 728 476' : 
 .evl-wrap .evl-rtext { display: none; }
 .dg.evl .evl-ground { fill: var(--dm-purple); }
 .dg.evl .evl-gtext { font-size: 44px; font-weight: 700; fill: #fff; }
+.dg.evl .evl-gdim .evl-ground { fill: var(--dm-lilac); }
 .evl-rampslot { position: absolute; right: calc(100% + 0.6rem); top: 18.75%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
 .dg.evl text { text-anchor: middle; }
 .dg.evl .evl-track { fill: none; stroke: var(--dm-lilac); stroke-width: 10; stroke-linecap: round; }

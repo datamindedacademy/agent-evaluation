@@ -16,7 +16,7 @@ Two situations you all know.
 
 [click] So the question for this morning: how do you make that change with confidence? Three things you want to know. Did the fix work, or the feature? Did anything else break? And will you find out before your users do?
 
-[click] For a data pipeline you already have an answer: you don't merge a change until the tests in CI are green. For an agent, that turns out to be much harder, and this module is about why, and what to do instead. Let me show you the agent we'll use all morning.
+[click] For a data pipeline you already have an answer: you don't merge a change until the tests in CI are green. For an agent, that turns out to be much harder, and this module is about why, and what to do instead. First, the shape every one of those changes goes through.
 -->
 
 <div class="hk-row">
