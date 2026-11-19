@@ -29,7 +29,7 @@ An attempt is one of three things:
 - an error: something outside the agent (network, rate limit, the provider being down), so it doesn't count as a fail. 
 
 A prompt that grows too long for the model does count as a fail, because that's the agent's fault. 
-So does an agent that uses up its token budget (`AGENT_MAX_INPUT_TOKENS`, 100,000 input tokens per question): that's a guard rail against runaway costs.
+So does an agent that goes round in circles: it's stopped after 10 model calls (`AGENT_MAX_STEPS`), a guard rail against runaway costs.
 
 ## Steps
 

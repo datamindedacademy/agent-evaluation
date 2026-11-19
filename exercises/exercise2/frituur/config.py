@@ -30,10 +30,10 @@ MODEL = os.getenv("LLM_MODEL", "qwen/qwen3-32b")
 # OpenRouter only: always use this provider for the model, so every run gets the
 # same context window and behaviour. Empty means OpenRouter picks per call.
 PROVIDER = os.getenv("LLM_PROVIDER", "deepinfra").strip()
+# At most this many model calls per question: a guard rail against an agent that goes
+# round in circles, and its costs.
 MAX_STEPS = int(os.getenv("AGENT_MAX_STEPS", "10"))
 MAX_TOKENS = int(os.getenv("AGENT_MAX_TOKENS", "4000"))  # per model call
-# All model calls for one question together may send at most this many input tokens.
-MAX_INPUT_TOKENS = int(os.getenv("AGENT_MAX_INPUT_TOKENS", "100000"))
 
 # What day it is in the frituur world. The data stops on 31 October 2026, so it is
 # frozen at Sunday 1 November 2026. In production this would be date.today(); in an

@@ -19,15 +19,21 @@ cd exercises/exercise1
 ## Code structure
 
 Two files matter: `frituur/agent.py` and `frituur/tools.py`.
-`run_agent()` in `agent.py` is the whole agent. It sends the question and `SYSTEM_PROMPT` to the model, runs the tools the model asks for, adds their results to the conversation, and repeats until the model answers without asking for a tool.
+The agent is built with [agno](https://docs.agno.com), an open-source agent framework. 
+agno runs the loop: it sends the question and `SYSTEM_PROMPT` to the model, runs the tools the model asks for, adds their results to the conversation, and repeats until the model answers without asking for a tool.
+`run_agent()` in `agent.py` sets up the agno `Agent` and collects the answer and the tool calls behind it.
 
 `tools.py` holds the seven tools: `get_menu`, `get_allergens`,...
-Each one is a plain Python function that reads the database or a document, and the `TOOLS` list at the bottom gives the model a name and a description for each. The model only ever sees that description, never the code.
+Each one is a plain Python function that reads the database or a document, and the `TOOLS` list at the bottom hands them to the agent. 
+agno turns each function into a tool: the model gets the function name, the docstring as its description, and the `Args:` section of the docstring for its arguments. 
+The model only ever sees that description, never the code.
 
 | Path                 | What it is                            |
 |----------------------|---------------------------------------|
-| `frituur/agent.py`   | The agent loop and its system prompt  |
+| `frituur/agent.py`   | The agno agent and its system prompt  |
 | `frituur/tools.py`   | The tools the agent can call          |
+| `frituur/skills/`    | Skills the agent can load (none yet)  |
+| `frituur/mcp_servers.py` | MCP servers the agent can use (none yet) |
 | `frituur/tracing.py` | Sends every run to Phoenix as a trace |
 | `questions.yaml`     | 8 questions with their answer keys    |
 | `results.md`         | Where you write down your scores      |
