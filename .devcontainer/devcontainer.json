@@ -23,8 +23,10 @@
   // Install every exercise, create exercises/.env from the example if it isn't there yet,
   // and install opencode (configured in opencode.json at the repo root).
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  // Start Phoenix on every start, also when a stopped codespace resumes.
-  "postStartCommand": "bash .devcontainer/start-phoenix.sh",
+  // Run Phoenix every time VS Code connects, also when a stopped codespace resumes. It runs in
+  // the foreground of the postAttachCommand terminal: started in the background from
+  // postStartCommand, Codespaces kills it.
+  "postAttachCommand": "bash .devcontainer/start-phoenix.sh",
   // Open VS Code only once setup is done, so opencode (opened by .vscode/tasks.json) is installed.
   "waitFor": "postCreateCommand",
   "customizations": {
