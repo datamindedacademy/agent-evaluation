@@ -23,7 +23,7 @@ Run anything through `uv run`.
 
 ## A coding assistant
 
-The devcontainer installs [opencode](https://opencode.ai), a coding assistant for the terminal. `opencode.json` at the root of the repository points it at OpenRouter with `qwen/qwen4-max`, and it uses the same `LLM_API_KEY` as the exercises. It reads the key from the environment, not from `exercises/.env`: with the Codespaces secret set that works out of the box, otherwise `export LLM_API_KEY=...` first. In VS Code, press **Ctrl+Esc** (**Cmd+Esc** on a Mac) to open it next to the editor. Or start it in a terminal, from the folder you work in:
+The devcontainer installs [opencode](https://opencode.ai), a coding assistant for the terminal. `opencode.json` at the root of the repository points it at OpenRouter with `qwen/qwen4-max`, and it uses the same `LLM_API_KEY` as the exercises. It reads the key from the environment, not from `exercises/.env`: with the Codespaces secret set that works out of the box, otherwise `export LLM_API_KEY=...` first. In VS Code, press **Ctrl+Esc** (**Cmd+Esc** on a Mac) to open it next to the editor, or run **Tasks: Run Task → opencode** and pick the exercise folder to start it in. Or start it in a terminal, from the folder you work in:
 
 ```bash
 cd exercises/exercise3

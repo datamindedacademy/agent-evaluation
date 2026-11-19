@@ -8,6 +8,16 @@
   // it. Press Ctrl+Esc to open it next to the editor.
   "tasks": [
     {
+      // Run by hand: Tasks: Run Task -> opencode. Starts opencode in a terminal, in the
+      // exercise folder you pick. (Ctrl+Esc opens it next to the editor, at the repo root.)
+      "label": "opencode",
+      "type": "shell",
+      "command": "opencode",
+      "options": { "cwd": "${workspaceFolder}/${input:folder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "close": true },
+      "problemMatcher": []
+    },
+    {
       // Opens a normal terminal at the bottom. Resolving ${command:...} runs that command;
       // the echo itself does nothing.
       "label": "Terminal",
@@ -28,6 +38,18 @@
       "presentation": { "reveal": "never", "focus": false, "panel": "dedicated", "close": false },
       "runOptions": { "runOn": "folderOpen" },
       "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "folder",
+      "type": "pickString",
+      "description": "Where should opencode start?",
+      "options": [
+        "exercises/exercise1", "exercises/exercise2", "exercises/exercise3", "exercises/exercise4",
+        "exercises/exercise5", "exercises/exercise6", "exercises/exercise7", "."
+      ],
+      "default": "exercises/exercise1"
     }
   ]
 }
