@@ -5,13 +5,15 @@
   // your own user settings.
   "tasks": [
     {
-      // Opens a normal terminal at the bottom and opencode on the right, like Ctrl+Esc.
+      // Opens a normal terminal at the bottom and opencode on the right, like Ctrl+Shift+Esc.
       // Resolving each ${command:...} runs that command; the echo itself does nothing.
+      // Not opencode.openTerminal (Ctrl+Esc): if a terminal named "opencode" is left over, it
+      // only shows that one, even when opencode no longer runs in it.
       // It waits for "Wait for extensions" first: at folder open the opencode extension
       // isn't loaded yet, and its command doesn't exist.
       "label": "Open terminal and opencode",
       "type": "shell",
-      "command": "echo ${command:workbench.action.terminal.new} ${command:opencode.openTerminal}",
+      "command": "echo ${command:workbench.action.terminal.new} ${command:opencode.openNewTerminal}",
       "dependsOn": "Wait for extensions",
       "presentation": { "reveal": "never", "close": true },
       "runOptions": { "runOn": "folderOpen" },

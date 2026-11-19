@@ -39,7 +39,10 @@
         // built-in AI features, and keep the chat side bar closed.
         "chat.disableAIFeatures": true,
         "github.copilot.enable": { "*": false },
-        "workbench.secondarySideBar.defaultVisibility": "hidden"
+        "workbench.secondarySideBar.defaultVisibility": "hidden",
+        // Start with fresh terminals on every window (re)load: the tasks in .vscode/tasks.json
+        // open them again, and restored ones would pile up next to them.
+        "terminal.integrated.enablePersistentSessions": false
         // task.allowAutomaticTasks can't go here: VS Code only reads it from user settings.
       },
       "extensions": [
