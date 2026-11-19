@@ -30,7 +30,7 @@ const stages = [
     <template v-if="rows !== 3">
       <div class="dma-agent"><div class="i-ph-books-bold dma-icon" /><div class="dma-name">Knowledge agent</div></div>
       <div class="dma-grid">
-        <div v-for="a in stages" :key="a.verb" v-click class="dma-tile">
+        <div v-for="a in stages" :key="a.verb" v-click class="dma-tile" :class="{ 'dma-tile-whatif': !a.mine }">
           <div class="dma-head"><div :class="a.icon" class="dma-icon" /><div class="dma-name">{{ a.verb }}</div></div>
           <div class="dma-text">{{ a.text }}</div>
           <div class="dma-tag" :class="{ 'dma-tag-mine': a.mine }">{{ a.tag }}</div>
@@ -75,6 +75,9 @@ const stages = [
 .dma { font-family: 'DM Sans', Arial, sans-serif; color: var(--dm-navy); }
 .dma-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .dma-tile { background: var(--dm-surface); border-radius: 8px; padding: 0.9rem 1rem; }
+/* a stage the agent doesn't have yet: dashed, so it doesn't look as real as READS */
+.dma-grid > .dma-tile { border: 2px solid transparent; }
+.dma-grid > .dma-tile-whatif { border: 2px dashed var(--dm-lilac); }
 .dma-agent { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem; }
 .dma-agent .dma-icon { font-size: 1.5rem; }
 .dma-agent .dma-name { font-size: 1.05rem; }
@@ -92,12 +95,12 @@ const stages = [
 .dma-tile-small { display: inline-flex; white-space: nowrap; gap: 0.8rem; }
 .dma-tile-small .dma-tag { margin: 0 0 0 0.3rem; }
 .dma-tile-one { display: inline-block; width: 16rem; }
-.dma-cap { font-family: ui-monospace, Menlo, monospace; font-size: 0.75rem; letter-spacing: 0.14em; color: var(--dm-purple); margin: 1rem 0 0.4rem; }
+.dma-cap { font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--dm-purple); margin: 1rem 0 0.4rem; }
 /* the cap of a row appears with its first cell, never alone */
 .dma-cap:has(+ .dma-grid > .dma-cell.slidev-vclick-hidden:first-child) { visibility: hidden; }
 .dma-cell { border-radius: 8px; padding: 0.7rem 1rem; font-size: 1.05rem; line-height: 1.3; }
 .dma-cell-small { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
-.dma-look { background: var(--dm-authentic); border-left: 4px solid var(--dm-purple); font-weight: 700; }
+.dma-look { background: var(--dm-authentic); color: var(--dm-purple); font-weight: 700; }
 .dma-graded { background: var(--dm-navy); color: #fff; font-weight: 700; }
 .dma-scale { margin-top: 1rem; }
 /* rows 2: four rows on one slide, so everything sits closer */

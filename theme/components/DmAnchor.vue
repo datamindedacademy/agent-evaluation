@@ -171,7 +171,7 @@ const showChev = (c: typeof chev[number]) => (c[1] === 'top' ? showTop.value : s
 .dg.dab .dab-ticked .dab-label { fill: var(--dm-muted); }
 .dg.dab .dab-tick { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 .dg.dab .dab-muted { opacity: 0.4; }
-.dg.dab .dab-cap { font-family: ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: 0.14em; fill: var(--dm-purple); }
+.dg.dab .dab-cap { font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: 0.08em; fill: var(--dm-purple); }
 .dg.dab.dab-grey .dab-cap { fill: var(--dm-muted); }
 .dg.dab .dab-cap-c { font-size: 28px; }
 .dg.dab .dab-quiet { fill: var(--dm-muted); }
