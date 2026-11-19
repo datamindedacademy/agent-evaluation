@@ -7,7 +7,7 @@ Agents in production need fixes and improvements to stand the test of time, and 
 
 ## Getting started in GitHub Codespaces
 
-Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14 and `uv`, then runs `uv sync`. The first build takes a few minutes.
+Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14 and `uv`, installs every exercise and creates `exercises/.env`. The first build takes a few minutes. Codespaces asks for an `LLM_API_KEY` secret when you create the codespace: fill it in, and you don't have to edit `.env`.
 
 ## Getting started locally
 
@@ -18,6 +18,17 @@ uv sync
 ```
 
 Run anything through `uv run`.
+
+## A coding assistant
+
+The devcontainer installs [opencode](https://opencode.ai), a coding assistant for the terminal. `opencode.json` at the root of the repository points it at OpenRouter with `qwen/qwen4-max`, and it uses the same `LLM_API_KEY` as the exercises. It reads the key from the environment, not from `exercises/.env`: with the Codespaces secret set that works out of the box, otherwise `export LLM_API_KEY=...` first. Start it from the folder you work in:
+
+```bash
+cd exercises/exercise3
+opencode
+```
+
+Use it to read code you didn't write, or to draft a tool or a grader. Every change it makes still has to pass the eval, like yours.
 
 ## The exercises
 
@@ -49,6 +60,12 @@ uv run phoenix serve    # then open http://localhost:6006
 | [6. Test the guard rails](exercises/exercise6/README.md) (bonus) | Red-team the agent, measure what it refuses that it shouldn't, test every guard rail on its own, and label every result with what produced it |
 
 To do the same for your own agent, [`exercises/take-home/`](exercises/take-home/) has a checklist and a CI workflow that runs the gate on every pull request.
+
+To look at the data yourself, open `exercises/world/frituur.db` in VS Code: the devcontainer installs a SQLite viewer that shows every table. For a query, use `uv run eval sql "SELECT ..."` from exercise 2 on, or the SQL shell that comes with Python:
+
+```bash
+python -m sqlite3 exercises/world/frituur.db "SELECT name, category FROM products"
+```
 
 Each exercise folder is a complete project. Run its commands from inside that folder with `uv run frituur ...`. The database and the documents are shared, in `exercises/world/`.
 

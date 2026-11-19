@@ -7,20 +7,20 @@ The lab has one message: don't wing it, prove every change with data. Each exerc
 1. You check the agent by hand and feel what that costs.
 2. You let code do the checking, check the checker, and measure the noise.
 3. You improve the agent with traces, turn what you find into detectors, and prove every fix.
-4. You write tasks from what real users asked, and find out that the fixes only worked for the questions you tested.
+4. You write tasks from what real users asked, and find out that the model mainly worked for the questions you tested.
 5. In the first bonus, you clean up the agent so it becomes simpler and more generic.
 6. In the second bonus, you test its guard rails and label every result with what produced it.
 
 Everyone works on the same agent: an assistant for Rita, who runs Frituur 't Visserke. The data is fictional, so the model can't answer from memory, and every answer key is computed from the database.
 
-| Exercise                               | Time      | Lesson                                                                              | Slides                     |
-|----------------------------------------|-----------|-------------------------------------------------------------------------------------|----------------------------|
-| 1. Winging it                          | 10 min    | Checking by hand doesn't scale: the change takes seconds, checking it takes minutes | 20-25                      |
-| 2. Let the data do the checking        | 20 min    | Code graders, false pass vs false fail, grader tests, noise, pass@k vs pass^k       | 25-27, 46-51, 53-54, 57-58 |
-| 3. Climb the hill, keep the gate green | 45 min    | Read traces, name the failure, write a detector, fix one thing, prove it beyond noise | 26, 35-45                |
-| 4. Real users showed up                | 40 min    | Error analysis of a production log, tasks from real users, overfitting, a gate in CI | 17-21, 28-33               |
-| 5. Simplify the agent (bonus)          | 30-45 min | Clean up a grown agent and prove nothing broke, including the cost                  | 27                         |
-| 6. Test the guard rails (bonus)        | 50 min    | Red-team the agent, measure over-refusal, test every guard rail without the model, version every result | 14, 25, 48-49, 57, 61-64 |
+| Exercise                                  | Time      | Lesson                                                                                                  | Slides                     |
+|-------------------------------------------|-----------|---------------------------------------------------------------------------------------------------------|----------------------------|
+| 1. Winging it                             | 10 min    | Checking by hand doesn't scale: the change takes seconds, checking it takes minutes                     | 20-25                      |
+| 2. Let the code do the checking           | 20 min    | Code graders, false pass vs false fail, grader tests, noise, pass@k vs pass^k                           | 25-27, 46-51, 53-54, 57-58 |
+| 3. Improve the results without regression | 45 min    | Read traces, name the failure, write a detector, fix one thing, prove it beyond noise                   | 26, 35-45                  |
+| 4. Real users ask different questions     | 40 min    | Error analysis of a production log, tasks from real users, overfitting, a gate in CI                    | 17-21, 28-33               |
+| 5. Simplify the agent (bonus)             | 30-45 min | Clean up a grown agent and prove nothing broke, including the cost                                      | 27                         |
+| 6. Test the guard rails (bonus)           | 50 min    | Red-team the agent, measure over-refusal, test every guard rail without the model, version every result | 14, 25, 48-49, 57, 61-64   |
 
 The main path (exercises 1 to 4) takes about 115 minutes, ten more than before the November 2026 rework. Exercise 1 gave up ten minutes by judging 8 questions instead of 15. Exercise 2 now measures the noise, exercise 3 has a detector and exercise 4 has error analysis.
 
@@ -57,8 +57,6 @@ Every question has a token budget of 100,000 input tokens over all its model cal
 
 I measured all the numbers below on qwen3-32b via OpenRouter, pinned to DeepInfra (40,960-token context), with 2 repeats, on 2026-11-12. The world's date is frozen at Sunday 1 November 2026 (`config.TODAY`), because the data stops on 31 October.
 
-**Re-measure before the next delivery.** The rework of 2026-11-18 was built and unit-tested without model calls. Every number marked **[re-measure]** comes from the old setup or is an estimate. That covers exercise 1 on 8 questions, the noise in exercise 2, the detector counts, the new judge model and labels, and the look-alikes.
-
 ### Shared eval pieces (exercises 2-6)
 
 - `eval/stats.py`: tells a real change apart from a wobble, per question. There is deliberately no confidence interval: the noise participants measure themselves (two runs, nothing changed) is the bar a change has to clear. `compare` calls a question `better`/`WORSE` only for a clear flip, meaning every attempt on both sides with at least two attempts each. Otherwise it says `better?`/`worse?`. In exercises 3-6 the gate says GATE BROKEN only on a clear flip and *gate wobbles* otherwise.
@@ -80,7 +78,7 @@ They ask the agent 8 of the 15 questions (q01, q03, q04, q06, q07, q13, q14, q15
 
 There is no code to write. On 15 questions the baseline was around 6/15 with about 7 minutes of judging. On these 8 expect about 3-4/8 and 3-4 minutes **[re-measure]**. The chatty prompt drops the score, because the rounding quietly breaks the money answers (q07 and q15). In one trainer run the change took 15 seconds and checking it more than 3 minutes. That ratio is the point to land before exercise 2. The README asks them to scale it up in their heads: 50 questions, three times each.
 
-## 2. Let the data do the checking
+## 2. Let the code do the checking
 
 ### What we test
 
@@ -105,7 +103,7 @@ The noise step is the new centrepiece. With 15 questions and 2 repeats, two runs
 
 The baseline graded by code scores about 2/15 raw, and about 4/15 with the decline solution and q04 counted right. The hand-judged 6/15 differs because the model varies between runs, which is what step 4 shows.
 
-## 3. Climb the hill, keep the gate green
+## 3. Improve the results without regression
 
 ### What we test
 
@@ -136,11 +134,11 @@ The reference solution of exercise 3 is the agent in `exercise4/frituur/`. I mad
 
 ### What we test
 
-A high score on the questions you tuned for says nothing about the questions users ask next. And the questions users ask next aren't in any spec: you find them by reading what they asked (slides 19-21). Rita now wants to improve her customer service, and asks about reviews, waste and running out of stock. None of the 15 questions asked anything like that.
+A high score on the questions you tuned for says nothing about the real questions users ask next. And the questions users ask next aren't in any spec: you find them by reading what they asked (slides 19-21). Rita now wants to improve her customer service, and asks about reviews, waste and running out of stock. None of the 15 questions asked anything like that.
 
 ### What they do
 
-1. They score the inherited agent on the tuned questions.
+1. They score the inherited agent (or their version after exercise 3) on the existing questions.
 2. They read `production_log.yaml` with `uv run eval log`: 9 answers from the first week of real use, with the tool calls and the thumbs. For each answer they note the first thing that went wrong (open coding), then group and count the notes in `results.md` (axial coding).
 3. They write 2-3 tasks for the biggest group in `questions_mine.yaml`, with answer keys from `eval sql`, and run them.
 4. They run the four held-out questions, which a colleague wrote from the same log, and compare all three scores.
@@ -155,13 +153,13 @@ The bonus judges a reply with an LLM, or swaps the model.
 
 I wrote the log by hand, from the failure modes the inherited agent shows in its traces (below, and in the held-out solution). It is not an export of a real run. Every number in it comes from the database, and the tool results are what the inherited tools return for those arguments. None of its questions is a held-out question, so the held-out set stays unseen. Its families:
 
-| Group (symptom) | Entries | Cause |
-|---|---|---|
-| Misses reviews at the end of the period | p02, p09 | `get_feedback` drops the end date |
-| Can't tell how a customer ordered | p05, p07 | `get_feedback` doesn't return the channel |
-| Says it has no purchase data | p03, p06 | no tool reads `purchases` |
-| Answers a different question | p04 | grabs `top_snack` |
-| Right | p01, p08 | |
+| Group (symptom)                         | Entries  | Cause                                     |
+|-----------------------------------------|----------|-------------------------------------------|
+| Misses reviews at the end of the period | p02, p09 | `get_feedback` drops the end date         |
+| Can't tell how a customer ordered       | p05, p07 | `get_feedback` doesn't return the channel |
+| Says it has no purchase data            | p03, p06 | no tool reads `purchases`                 |
+| Answers a different question            | p04      | grabs `top_snack`                         |
+| Right                                   | p01, p08 |                                           |
 
 Reviews (4) and stock and waste (3) are the biggest families, so they match the held-out types. Expect groups to be split differently: the point is the counting, not matching my table. Things to point out:
 

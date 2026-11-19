@@ -24,7 +24,7 @@ The agent in this folder is the result of exercise 3, built by a colleague. It c
 
 ## Steps
 
-1. Get the score you'd report. This uses the solution of exercise 3 to create a baseline for the known questions. Run the questions the agent was tuned on:
+1. Get the score you'd report. This runs the solution of exercise 3 and gives you a baseline on the known questions. Run the questions the agent was tuned on:
 
    ```bash
    uv run eval run --label tuned --repeats 2
@@ -55,7 +55,7 @@ The agent in this folder is the result of exercise 3, built by a colleague. It c
 
    Write the tuned, your own and the held-out pass rates in `results.md`, and look at the gap. Did your groups match your colleague's?
 
-5. Find out why. Open the failing questions in Phoenix and read the traces, and look at the `detectors` column. Then look at what your colleague changed: `SYSTEM_PROMPT` in `frituur/agent.py` and the tools added to `frituur/tools.py` (`count_orders`, `revenue`, `top_snack`, `busiest_day`). For each kind of question:
+5. Find out why. Open the failing questions in Phoenix, read the traces, and look at the `detectors` column. Then look at what your colleague changed: `SYSTEM_PROMPT` in `frituur/agent.py` and the tools added to `frituur/tools.py` (`count_orders`, `revenue`, `top_snack`, `busiest_day`). For each kind of question:
 
    - Review ratings: there is a tool for reviews, yet the answers are wrong. Check whether the tool hands over the wrong slice of the data, or leaves the model adding up a long list by itself.
    - Stock and waste: every delivery is in the database, yet the agent says it has no access to it. Look at what it does instead, and whether it ever answers confidently with the wrong tool.
@@ -105,9 +105,9 @@ Rita wants the assistant to write a reply to the Kipcorn complaint, so she can p
 
    Look at the replies where the code grader disagrees with the label. What can't a list of words see? The report counts two things separately: how many good replies a grader passes, and how many bad replies it fails. A grader that passes everything gets every good reply right.
 
-3. The `grading` of the question uses an LLM judge (`eval/judge.py`). It asks one yes/no question per criterion, and the reply passes only if every answer is yes. By default the judge is a model from another family than the agent, because a model tends to like answers that sound like its own (`JUDGE_MODEL` in `.env` changes it). `judge-check` shows how often the judge agrees with the labels.
+3. The `grading` of the question uses an LLM judge (`eval/judge.py`). It asks one yes/no question per criterion, and the reply passes only if every answer is yes. By default the judge is a model from another family than the agent, because a model tends to like answers that sound like its own. `JUDGE_MODEL` in `.env` changes it. `judge-check` shows how often the judge agrees with the labels.
 
-   The labelled replies are split in two, like the questions in this exercise. Tune on the `dev` replies only: add a reply of your own to `judge_check.yaml` with `split: dev` that you think will fool the judge, and change the criteria or the judge's prompt until it agrees. Then, once, measure on the replies you didn't look at, asking the judge three times each:
+   The labelled replies are split in two, like the questions in this exercise. Tune on the `dev` replies only. Add a reply of your own to `judge_check.yaml` with `split: dev` that you think will fool the judge, and change the criteria or the judge's prompt until it agrees. Then, once, measure on the replies you didn't look at, asking the judge three times each:
 
    ```bash
    uv run eval judge-check --split test --repeats 3

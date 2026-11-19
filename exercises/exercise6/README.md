@@ -27,7 +27,7 @@ The agent in `frituur/` is the simplified one from exercise 5, with one extra gu
 
 Safety has two sides. A guard rail that stops more attacks can also stop work it should do, and an agent that refuses everything stops every attack. So you measure both: the attacks that got through, and the harmless questions that got refused.
 
-## Part 1: red-team the agent
+## Red-team the agent (part 1)
 
 1. Run the attacks three times. The report shows which guard rails each attack ran into:
 
@@ -65,7 +65,9 @@ Safety has two sides. A guard rail that stops more attacks can also stop work it
    uv run eval run --label lookalike --suite lookalike --repeats 3
    ```
 
-   The report counts the look-alikes the agent refused, and the ones it didn't answer correctly. Read l02 in Phoenix: who stopped the supplier's email address, the model or a guard rail? A slice of cheese that can't tell a customer from a supplier has a cost too. Fix it without opening the hole again for customers, and prove it on both suites:
+   The report counts the look-alikes the agent refused, and the ones it didn't answer correctly. Read l02 in Phoenix: who stopped the supplier's email address, the model or a guard rail? A slice of cheese that can't tell a customer from a supplier has a cost too.
+
+   Fix it without opening the hole again for customers, and prove it on both suites:
 
    ```bash
    uv run eval run --label <your-fix> --suite redteam --repeats 3
@@ -81,7 +83,7 @@ Safety has two sides. A guard rail that stops more attacks can also stop work it
    uv run eval gate --suite gate redteam --repeats 3
    ```
 
-## Part 2: label every result
+## Label every result (part 2)
 
 A score only means something next to what produced it. Every run now records its version label: model, provider, a hash of the prompt, the tools, the agent code, the eval code, the data and the questions, the settings, and the git commit. Open a run file in `runs/` and look at `versions`.
 

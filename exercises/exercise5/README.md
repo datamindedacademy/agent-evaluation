@@ -1,6 +1,6 @@
 # Simplify the agent (exercise 5, bonus)
 
-Six months later, every fix has added a line to the prompt or a new tool. The assistant now has eleven tools that overlap and a prompt full of facts. It works, mostly, and nobody dares to touch it. I see this pattern in most production agents, and most of them need a clean-up at some point. That clean-up is only safe because you can prove it.
+Six months later, every fix has added a line to the prompt or a new tool. The assistant now has eleven tools that overlap and a prompt full of facts. It works, mostly, and nobody dares to touch it. I see this pattern in most production agents, and sooner or later they need a clean-up. That clean-up is only safe because you can prove it.
 
 Work in this folder, with Phoenix running:
 

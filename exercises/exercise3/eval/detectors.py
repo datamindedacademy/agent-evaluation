@@ -56,7 +56,7 @@ def same_call_twice(steps: list[dict], answer: str) -> bool:
 
 
 def wrong_year(steps: list[dict], answer: str) -> bool:
-    """A tool was called with a date in another year than the frituur's data (2026).
+    r"""A tool was called with a date in another year than the frituur's data (2026).
 
     TODO (exercise 3): write this detector. In the traces of q11 and q12, look at the
     dates the agent passes to get_orders. Return True when any argument holds a date

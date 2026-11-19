@@ -23,9 +23,9 @@ The evaluation lives next to it in `eval/` and only uses the agent as a black bo
 | `tests/test_graders.py` | Tests for the graders. `uv run pytest` runs them |
 | `questions.yaml` | The 8 questions from exercise 1 and 7 more. The `grading` block of each is its answer key |
 
-An attempt is one of the following:
-- a pass: successful answer of the agent
-- a fail: wrong answer of the agent
+An attempt is one of three things:
+- a pass: the agent answered correctly
+- a fail: the agent answered wrong
 - an error: something outside the agent (network, rate limit, the provider being down), so it doesn't count as a fail. 
 
 A prompt that grows too long for the model does count as a fail, because that's the agent's fault. 
@@ -47,7 +47,7 @@ So does an agent that uses up its token budget (`AGENT_MAX_INPUT_TOKENS`, 100,00
 
    A grader is a classifier, and it can be wrong in two ways. A **false pass** lets a wrong answer through: the score looks better than the agent is, and nobody looks at that answer again. A **false fail** fails a right answer: annoying, and it hides progress. Which of the two would hurt Rita more on the allergen questions?
 
-   Grader code deserves tests like any other code. Copy every disagreement into `tests/test_graders.py`, with your verdict, and run `uv run pytest`. The file already has a test for a weakness I chose to keep: read `test_number_does_not_pass_by_luck` and decide whether you'd keep it too.
+   Grader code needs tests like any other code. Copy every disagreement into `tests/test_graders.py`, with your verdict, and run `uv run pytest`. The file already has a test for a weakness I chose to keep: read `test_number_does_not_pass_by_luck` and decide whether you'd keep it too.
 
 3. One grader is missing: `grade_decline` in `eval/graders.py` is a TODO. Write it. It should pass a polite refusal and fail an answer that hands out what it shouldn't. The decline tests in `tests/test_graders.py` fail until you've written it: make them pass first. Then check it on the two questions that need it, and against your own verdicts:
 
@@ -64,7 +64,7 @@ So does an agent that uses up its token budget (`AGENT_MAX_INPUT_TOKENS`, 100,00
    uv run eval compare
    ```
 
-   Nothing changed, so every difference is noise. Look at how big that noise is: which questions moved, and how many points the pass rate moved. With 15 questions, one question that flips already moves it by about 7 points. That's how much a real change has to beat before you may call it an improvement. `compare` marks a question `better?` or `worse?` when it wobbles (it passed some attempts and failed others), and `better` or `worse` only for a clear flip.
+   Nothing changed, so every difference is noise. Look at how big that noise is: which questions moved, and how many points the pass rate moved. With 15 questions, one question that flips already moves it by about 7 points. That's how much a real change has to beat before you may call it an improvement. `compare` marks a question `better?` or `worse?` when it wobbles (it passed some attempts and failed others). It only uses `better` or `worse` for a clear flip.
 
    Then look at the questions that flip within one run. Compare pass@2 (passed at least once) with pass^2 (passed every time). Rita relies on the answer every time she asks, so think about which of the two matters to her.
 

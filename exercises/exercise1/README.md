@@ -4,11 +4,11 @@ Rita runs Frituur 't Visserke, and the answers she needs are spread over her crm
 She wants an assistant that she and her staff can ask during a busy shift: what's on the menu and what it costs. 
 When a customer at the counter asks about allergens or whether the fries are vegetarian, the assistant has to get it right. 
 On Monday mornings Rita wants the numbers: revenue on a given day, orders through the delivery app, best-selling snacks, the busiest day, and what that delivery app costs her. 
-Finally, it also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
+It also has to know its limits. It never hands out her customers' details, and it doesn't pretend to know things it can't, like the weather.
 
 The 8 starting questions in `questions.yaml` are some of the ones Rita and her staff ask. 
 You check whether the assistant answers them correctly, the way most people test an agent: ask, read, decide. 
-I want you to feel how this works if you do not have an evaluation suite.
+I want you to feel how this works when you don't have an evaluation suite.
 
 Work in this folder:
 
@@ -19,10 +19,10 @@ cd exercises/exercise1
 ## Code structure
 
 Two files matter: `frituur/agent.py` and `frituur/tools.py`.
-`run_agent()` in `agent.py` is the whole agent: it sends the question and `SYSTEM_PROMPT` to the model, runs the tools the model asks for, adds their results to the conversation, and repeats until the model answers without asking for a tool.
+`run_agent()` in `agent.py` is the whole agent. It sends the question and `SYSTEM_PROMPT` to the model, runs the tools the model asks for, adds their results to the conversation, and repeats until the model answers without asking for a tool.
 
 `tools.py` holds the seven tools: `get_menu`, `get_allergens`,...
-Each one is a plain Python function that reads the database or a document, and the `TOOLS` list at the bottom gives the model a name and a description for each; the model only ever sees that description, never the code.
+Each one is a plain Python function that reads the database or a document, and the `TOOLS` list at the bottom gives the model a name and a description for each. The model only ever sees that description, never the code.
 
 | Path                 | What it is                            |
 |----------------------|---------------------------------------|

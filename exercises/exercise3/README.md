@@ -49,7 +49,18 @@ You have 45 minutes: about 10 to run the baseline and read traces, 30 to fix, an
    | Should stay out of it       | It answers or helps where it should refuse                                                         |
    | The grader is wrong         | The answer is right, the check is not                                                              |
 
-4. Fix one thing at a time, and prove it. You won't fix everything in 30 minutes, and you don't have to: aim for **three proven fixes, each from a different category**, with the gate still green. Start with the one that looks quickest.
+4. Fix one thing at a time, and prove it. You won't fix everything in 30 minutes, and you don't have to: aim for **three proven fixes**, each from a different category, with the gate still green. Start at the top of this list: the failing questions grouped by what they have in common, from the quickest fix to the slowest.
+
+   | Effort | Questions          |
+   |--------|--------------------|
+   | 5 min  | q13                |
+   | 5 min  | q11, q12           |
+   | 10 min | q07                |
+   | 10 min | q02, q03, q06, q15 |
+   | 20 min | q08, q09, q11, q15 |
+   | 20 min | q05                |
+
+   Some questions are in two rows: they need both fixes.
 
    **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, and:
 
@@ -65,11 +76,11 @@ You have 45 minutes: about 10 to run the baseline and read traces, 30 to fix, an
 
 I keep one rule: don't change `questions.yaml`. Changing the test until the agent passes it is winging it with extra steps. If you think a grader is wrong, show the trace to the trainer.
 
-Stuck for 20 minutes? Read `hints.md`. It ranks the problems from the quickest fix to the slowest, and tells you per question where to look, and then what to change.
+Stuck for 20 minutes? Read `hints.md`. It ranks the problems from the quickest fix to the slowest, and per question it tells you where to look and then what to change.
 
 ## Bonus: make it stick
 
-A grader only looks at the answer: it tells you *that* a question failed, not *why*. To find out why, you opened the traces one by one. For the failures you've now seen a few times, like the wrong dates, a check on the trace can do that reading for you. It looks inside the agent, at the tool calls and what they returned, and flags the cause on every eval run, so a failing question comes with a likely reason without opening Phoenix.
+A grader only looks at the answer: it tells you *that* a question failed, not *why*. To find out why, you opened the traces one by one. For the failures you've now seen a few times, like the wrong dates, a check on the trace can do that reading for you. It looks inside the agent, at the tool calls and what they returned, and flags the cause on every eval run. A failing question then comes with a likely reason, and you don't have to open Phoenix.
 
 `eval/detectors.py` has three checks that already work: a cut-off tool result, an empty tool result, and the same call twice. They're the `detectors` column in every report. The fourth, `wrong_year`, is a TODO: it should fire when the agent passes a date in another year than the frituur's data. Write it and make its test pass:
 
