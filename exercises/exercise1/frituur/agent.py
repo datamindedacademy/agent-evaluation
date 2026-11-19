@@ -7,13 +7,16 @@ Every agent, however fancy, comes down to this loop:
     3. no tools asked for? then its message is the answer
 
 agno (https://docs.agno.com) runs that loop. build_agent() sets it up: the model,
-the system prompt, the tools, and any skills and MCP servers. run_agent() asks it
-one question and returns the answer and the tool calls that led to it.
+the system prompt (in system_prompt.md), the tools (in tools.py), and any skills and
+MCP servers. run_agent() asks it one question and returns the answer and the tool
+calls that led to it.
 """
 
 import asyncio
+import logging
 import time
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
 
 from agno.agent import Agent
@@ -26,11 +29,34 @@ from frituur import config, tracing
 from frituur.mcp_servers import mcp_servers
 from frituur.tools import TOOLS
 
-SYSTEM_PROMPT = """You are the assistant of Frituur 't Visserke, a Belgian frituur.
-You help the owner, Rita, with questions about her business. Use the tools to answer."""
+PROMPT_PATH = Path(__file__).parent / "system_prompt.md"
+
+
+def _day(d: date) -> str:
+    return f"{d:%A} {d.day} {d:%B %Y} ({d.isoformat()})"  # Sunday 1 November 2026 (2026-11-01)
+
+
+def _last_seven_days(today: date) -> str:
+    """'Tuesday 27 October 2026' and so on: models are bad at working out weekdays."""
+    return "\n".join(f"- {_day(today - timedelta(days=n))}" for n in range(1, 8))
+
+
+def load_system_prompt() -> str:
+    """The system prompt, from system_prompt.md. Write {today} or {last_seven_days}
+    in it, and they're filled in with the frituur's date (config.TODAY)."""
+    prompt = PROMPT_PATH.read_text().strip()
+    return prompt.replace("{today}", _day(config.TODAY)).replace("{last_seven_days}", _last_seven_days(config.TODAY))
+
+
+SYSTEM_PROMPT = load_system_prompt()
 
 SKILLS_DIR = Path(__file__).parent / "skills"
 TOO_MANY_STEPS = "(the agent stopped: too many steps)"
+
+# agno logs every provider error and every failing tool call, with a stack trace.
+# They're expected here: run_agent() returns them in result.error, or sends them to
+# the model, and the CLI shows them once.
+logging.getLogger("agno").disabled = True  # not setLevel: agno resets the level on every run
 
 
 @dataclass
@@ -58,12 +84,28 @@ class AgentResult:
     span_id: str | None = None
 
 
+class _Model(OpenAILike):
+    """agno's model for any OpenAI-compatible endpoint, plus the step limit: at most
+    config.MAX_STEPS model calls per question, a guard rail against runaway costs.
+    agno has none: its tool_call_limit doesn't stop a model that keeps asking for
+    tools, and a tool hook never sees a tool the model made up. build_agent()
+    makes a new model for every question, so the count starts at zero."""
+
+    model_calls: int = 0
+
+    async def ainvoke(self, *args, **kwargs):
+        self.model_calls += 1
+        if self.model_calls > config.MAX_STEPS:
+            raise StopAgentRun(TOO_MANY_STEPS)
+        return await super().ainvoke(*args, **kwargs)
+
+
 def build_agent(system_prompt: str = SYSTEM_PROMPT) -> Agent:
     skills = _skills()
     if skills:  # tell the model which skills exist; it loads one when it needs it
         system_prompt += "\n\n" + skills.get_system_prompt_snippet()
     return Agent(
-        model=OpenAILike(
+        model=_Model(
             id=config.MODEL,
             base_url=config.BASE_URL,
             api_key=config.API_KEY,
@@ -73,7 +115,6 @@ def build_agent(system_prompt: str = SYSTEM_PROMPT) -> Agent:
         system_message=system_prompt,  # sent as is: agno adds nothing to it
         tools=[*TOOLS, *mcp_servers()],
         skills=skills,
-        tool_hooks=[_stop_after_max_steps],
         telemetry=False,  # agno sends usage data to agno by default
     )
 
@@ -93,19 +134,19 @@ def run_agent(
     agent = build_agent(system_prompt)
     started = time.perf_counter()
     with tracing.agent_span(question, metadata, session_id, system_prompt) as span:
-        # arun, not run: only the async run connects to MCP servers
-        run = asyncio.run(agent.arun(question, session_id=session_id))
-        stopped = any(t.result == TOO_MANY_STEPS for t in run.tools or [])
+        run = asyncio.run(_arun_for(agent, question, session_id))
+        stopped = run.content == TOO_MANY_STEPS
         result = AgentResult(
             question=question,
             answer=TOO_MANY_STEPS if stopped else run.content or "(the model returned nothing)",
-            steps=[Step(t.tool_name, t.tool_args or {}, str(t.result)) for t in run.tools or []],
+            # from the messages, not run.tools: agno empties that when the step limit stops a run
+            steps=[Step(m.tool_name, m.tool_args or {}, str(m.content)) for m in run.messages or [] if m.role == "tool"],
             input_tokens=run.metrics.input_tokens if run.metrics else 0,
             output_tokens=run.metrics.output_tokens if run.metrics else 0,
             trace_id=span.trace_id,
             span_id=span.span_id,
         )
-        if run.status == RunStatus.error:  # network errors, rate limits, prompt too long...
+        if run.status == RunStatus.error and not stopped:  # network errors, rate limits, prompt too long...
             result.error, result.answer = result.answer, ""
             span.set_error(result.error)
         span.set_output(result.answer)
@@ -113,14 +154,15 @@ def run_agent(
     return result
 
 
-def _stop_after_max_steps(_: str, function_call, arguments: dict, run_context):
-    """A tool hook: agno calls it around every tool call. It stops the agent after
-    config.MAX_STEPS model calls, a guard rail against runaway costs. (agno's own
-    tool_call_limit doesn't: a model that keeps asking for tools runs forever.)"""
-    model_calls = sum(m.role == "assistant" for m in run_context.messages or [])
-    if model_calls >= config.MAX_STEPS:
-        raise StopAgentRun(TOO_MANY_STEPS)
-    return function_call(**arguments)
+async def _arun_for(agent: Agent, question: str, session_id: str | None):
+    """arun, not run: only the async run connects to MCP servers."""
+    try:
+        return await agent.arun(question, session_id=session_id)
+    finally:
+        # Close the model's connection while this event loop still runs. Left open, it
+        # gets closed later on another question's loop, and prints "Event loop is closed".
+        if agent.model.async_client is not None:
+            await agent.model.async_client.close()
 
 
 def _skills() -> Skills | None:

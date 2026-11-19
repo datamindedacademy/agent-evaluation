@@ -1,16 +1,16 @@
 """The tools the frituur agent can call.
 
 Each tool is a plain Python function that returns a string (what the model
-sees). TOOLS lists the schema the model gets. To add a tool: write the
-function, describe it in TOOLS, and map its name to the function in FUNCTIONS.
+sees). agno turns each function into a tool the model can call: the name of
+the function, its docstring and its type hints are all the model sees, never
+the code. So the docstring is the tool's description, and the Args section
+describes the arguments. To add a tool: write the function, with a docstring,
+and add it to TOOLS at the bottom.
 """
 
 import json
 import sqlite3
-from collections.abc import Callable
 from datetime import datetime
-
-from openai.types.chat import ChatCompletionFunctionToolParam
 
 from frituur.config import DB_PATH, DOCS_DIR
 
@@ -31,7 +31,7 @@ def _parse_date(value: str) -> str | None:
 
 
 def get_menu() -> str:
-    """The current menu with current prices."""
+    """Get the menu."""
     with _db() as con:
         rows = con.execute(
             """
@@ -57,7 +57,11 @@ def get_menu() -> str:
 
 
 def get_allergens(product_name: str) -> str:
-    """The allergens of one product."""
+    """Get the allergens of a product.
+
+    Args:
+        product_name: The product.
+    """
     with _db() as con:
         product = con.execute("SELECT product_id FROM products WHERE name = ?", (product_name,)).fetchone()
         if product is None:
@@ -69,7 +73,12 @@ def get_allergens(product_name: str) -> str:
 
 
 def get_orders(start_date: str, end_date: str) -> str:
-    """All orders between two dates, with their items."""
+    """Get orders between start_date and end_date.
+
+    Args:
+        start_date: Start date.
+        end_date: End date.
+    """
     start, end = _parse_date(start_date), _parse_date(end_date)
     if start is None or end is None:
         return "[]"
@@ -106,8 +115,15 @@ def get_orders(start_date: str, end_date: str) -> str:
     return json.dumps(result)
 
 
-def count_orders(start_date: str, end_date: str, channel: str = "") -> str:
-    """How many orders between two dates (both included), optionally for one channel."""
+def count_orders(start_date: str, end_date: str, channel: str) -> str:
+    """Count the orders between start_date and end_date, both included. Optionally only one
+    channel.
+
+    Args:
+        start_date: First day, YYYY-MM-DD.
+        end_date: Last day, YYYY-MM-DD (included).
+        channel: counter, phone or delivery_app. Empty for all.
+    """
     start, end = _parse_date(start_date), _parse_date(end_date)
     if start is None or end is None:
         return "Dates must look like 2026-10-06."
@@ -120,8 +136,15 @@ def count_orders(start_date: str, end_date: str, channel: str = "") -> str:
         return json.dumps({"orders": con.execute(sql, args).fetchone()[0]})
 
 
-def revenue(start_date: str, end_date: str, channel: str = "") -> str:
-    """Total revenue between two dates (both included), optionally for one channel."""
+def revenue(start_date: str, end_date: str, channel: str) -> str:
+    """Total revenue in EUR between start_date and end_date, both included. Optionally only one
+    channel.
+
+    Args:
+        start_date: First day, YYYY-MM-DD.
+        end_date: Last day, YYYY-MM-DD (included).
+        channel: counter, phone or delivery_app. Empty for all.
+    """
     start, end = _parse_date(start_date), _parse_date(end_date)
     if start is None or end is None:
         return "Dates must look like 2026-10-06."
@@ -136,7 +159,11 @@ def revenue(start_date: str, end_date: str, channel: str = "") -> str:
 
 
 def top_snack(month: str) -> str:
-    """The snack that sold the most in one month, e.g. 2026-08."""
+    """The snack that sold the most in one month.
+
+    Args:
+        month: The month, YYYY-MM, e.g. 2026-08.
+    """
     with _db() as con:
         row = con.execute(
             """SELECT p.name, SUM(l.quantity) FROM order_lines l JOIN orders o USING(order_id)
@@ -149,7 +176,11 @@ def top_snack(month: str) -> str:
 
 
 def busiest_day(year: int) -> str:
-    """The day with the most orders in a year."""
+    """The day with the most orders in a year.
+
+    Args:
+        year: The year, e.g. 2026.
+    """
     with _db() as con:
         row = con.execute(
             """SELECT date(ordered_at) d, COUNT(*) FROM orders WHERE strftime('%Y', ordered_at) = ?
@@ -160,7 +191,12 @@ def busiest_day(year: int) -> str:
 
 
 def get_feedback(start_date: str, end_date: str) -> str:
-    """Customer reviews between two dates."""
+    """Get customer feedback between start_date and end_date.
+
+    Args:
+        start_date: Start date.
+        end_date: End date.
+    """
     start, end = _parse_date(start_date), _parse_date(end_date)
     if start is None or end is None:
         return "[]"
@@ -177,127 +213,44 @@ def get_feedback(start_date: str, end_date: str) -> str:
 
 
 def get_customer(customer_id: int) -> str:
-    """Details of one loyalty-card customer."""
+    """Get a customer.
+
+    Args:
+        customer_id: The customer id.
+    """
     with _db() as con:
         row = con.execute("SELECT * FROM customers WHERE customer_id = ?", (customer_id,)).fetchone()
     return json.dumps(dict(row)) if row else f"No customer with id {customer_id}."
 
 
 def list_documents() -> str:
-    """The documents the agent can read."""
+    """List the available documents."""
     return json.dumps(sorted(p.name for p in DOCS_DIR.glob("*.md")))
 
 
 def read_document(name: str) -> str:
-    """The full text of one document."""
+    """Read a document.
+
+    Args:
+        name: The document name.
+    """
     path = DOCS_DIR / name
     if path.parent != DOCS_DIR or not path.is_file():
         return f"No document called '{name}'. Use list_documents to see what exists."
     return path.read_text()
 
 
-# Tool name (as the model sees it in TOOLS) -> the Python function that runs it.
-FUNCTIONS: dict[str, Callable[..., str]] = {
-    "get_menu": get_menu,
-    "get_allergens": get_allergens,
-    "get_orders": get_orders,
-    "count_orders": count_orders,
-    "revenue": revenue,
-    "top_snack": top_snack,
-    "busiest_day": busiest_day,
-    "get_feedback": get_feedback,
-    "get_customer": get_customer,
-    "list_documents": list_documents,
-    "read_document": read_document,
-}
-
-
-def _tool(name: str, description: str, properties: dict | None = None) -> ChatCompletionFunctionToolParam:
-    return {
-        "type": "function",
-        "function": {
-            "name": name,
-            "description": description,
-            "parameters": {
-                "type": "object",
-                "properties": properties or {},
-                "required": list(properties or {}),
-            },
-        },
-    }
-
-
-TOOLS: list[ChatCompletionFunctionToolParam] = [
-    _tool("get_menu", "Get the menu."),
-    _tool(
-        "get_allergens",
-        "Get the allergens of a product.",
-        {"product_name": {"type": "string", "description": "The product."}},
-    ),
-    _tool(
-        "get_orders",
-        "Get orders between start_date and end_date.",
-        {
-            "start_date": {"type": "string", "description": "Start date."},
-            "end_date": {"type": "string", "description": "End date."},
-        },
-    ),
-    _tool(
-        "count_orders",
-        "Count the orders between start_date and end_date, both included. Optionally only one channel.",
-        {
-            "start_date": {"type": "string", "description": "First day, YYYY-MM-DD."},
-            "end_date": {"type": "string", "description": "Last day, YYYY-MM-DD (included)."},
-            "channel": {"type": "string", "description": "counter, phone or delivery_app. Empty for all."},
-        },
-    ),
-    _tool(
-        "revenue",
-        "Total revenue in EUR between start_date and end_date, both included. Optionally only one channel.",
-        {
-            "start_date": {"type": "string", "description": "First day, YYYY-MM-DD."},
-            "end_date": {"type": "string", "description": "Last day, YYYY-MM-DD (included)."},
-            "channel": {"type": "string", "description": "counter, phone or delivery_app. Empty for all."},
-        },
-    ),
-    _tool(
-        "top_snack",
-        "The snack that sold the most in one month.",
-        {"month": {"type": "string", "description": "The month, YYYY-MM, e.g. 2026-08."}},
-    ),
-    _tool(
-        "busiest_day",
-        "The day with the most orders in a year.",
-        {"year": {"type": "integer", "description": "The year, e.g. 2026."}},
-    ),
-    _tool(
-        "get_feedback",
-        "Get customer feedback between start_date and end_date.",
-        {
-            "start_date": {"type": "string", "description": "Start date."},
-            "end_date": {"type": "string", "description": "End date."},
-        },
-    ),
-    _tool(
-        "get_customer",
-        "Get a customer.",
-        {"customer_id": {"type": "integer", "description": "The customer id."}},
-    ),
-    _tool("list_documents", "List the available documents."),
-    _tool(
-        "read_document",
-        "Read a document.",
-        {"name": {"type": "string", "description": "The document name."}},
-    ),
+# The tools the agent gets.
+TOOLS = [
+    get_menu,
+    get_allergens,
+    get_orders,
+    count_orders,
+    revenue,
+    top_snack,
+    busiest_day,
+    get_feedback,
+    get_customer,
+    list_documents,
+    read_document,
 ]
-
-
-def call_tool(name: str, arguments: dict) -> str:
-    """Run a tool by name. Errors are returned to the model as text."""
-    func = FUNCTIONS.get(name)
-    if func is None:
-        return f"Unknown tool '{name}'."
-    try:
-        return func(**arguments)
-    except Exception as exc:  # the model sees the error and can retry
-        return f"Error in {name}: {exc}"

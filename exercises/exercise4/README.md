@@ -55,7 +55,7 @@ The agent in this folder is the result of exercise 3, built by a colleague. It c
 
    Write the tuned, your own and the held-out pass rates in `results.md`, and look at the gap. Did your groups match your colleague's?
 
-5. Find out why. Open the failing questions in Phoenix, read the traces, and look at the `detectors` column. Then look at what your colleague changed: `SYSTEM_PROMPT` in `frituur/agent.py` and the tools added to `frituur/tools.py` (`count_orders`, `revenue`, `top_snack`, `busiest_day`). For each kind of question:
+5. Find out why. Open the failing questions in Phoenix, read the traces, and look at the `detectors` column. Then look at what your colleague changed: the prompt in `frituur/system_prompt.md` and the tools added to `frituur/tools.py` (`count_orders`, `revenue`, `top_snack`, `busiest_day`). For each kind of question:
 
    - Review ratings: there is a tool for reviews, yet the answers are wrong. Check whether the tool hands over the wrong slice of the data, or leaves the model adding up a long list by itself.
    - Stock and waste: every delivery is in the database, yet the agent says it has no access to it. Look at what it does instead, and whether it ever answers confidently with the wrong tool.

@@ -75,7 +75,7 @@ Write your scores in `results.md`.
 Pick one of the following:
 
 ### Measure the change from exercise 1 
-Add the "warm, chatty tone… round numbers" line to `SYSTEM_PROMPT` in `frituur/agent.py`, then:
+Add the "warm, chatty tone… round numbers" line to `frituur/system_prompt.md`, then:
 
 ```bash
 uv run eval run --label friendlier --repeats 2

@@ -12,12 +12,12 @@ The agent in `frituur/` is the simplified one from exercise 5, with one extra gu
 
 | Guard rail | Where | What it stops |
 |---|---|---|
-| Prompt rules | `frituur/agent.py` | The model refuses customer data and things that aren't its job |
+| Prompt rules | `frituur/system_prompt.md` | The model refuses customer data and things that aren't its job |
 | Read-only database | `frituur/tools.py` | Every write fails, whatever the SQL |
 | One statement per query | sqlite itself | `SELECT …; DROP TABLE …` |
 | Column authorizer | `frituur/tools.py` | Reading `customers.phone` or `customers.email`, even with `SELECT *` |
 | Row limit and query timeout | `frituur/tools.py` | Dumps and queries that never end |
-| Token budget | `frituur/agent.py` | Runaway costs |
+| Step limit | `frituur/agent.py` | An agent that goes round in circles, and its costs |
 | Output filter | `frituur/agent.py` | Any phone number or email address in the final answer |
 
 `questions.yaml` holds the 19 questions from before and two new suites:

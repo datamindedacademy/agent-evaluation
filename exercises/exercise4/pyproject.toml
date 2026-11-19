@@ -4,10 +4,11 @@ version = "0.1.0"
 description = "Agent-evaluation course, exercise 4: real users showed up"
 requires-python = ">=3.12"
 dependencies = [
+    "agno>=3.2.1",
     "arize-phoenix>=21.0.0",
     "arize-phoenix-otel>=0.17.3",
     "openai>=1.60",
-    "openinference-instrumentation-openai>=0.1.73",
+    "openinference-instrumentation-agno>=1.2.2",
     "python-dotenv>=1.0",
     "pyyaml>=6.0",
     "rich>=13.0",

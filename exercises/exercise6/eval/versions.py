@@ -32,20 +32,28 @@ def _git_commit() -> str:
         return "unknown"
 
 
+def _tool_schemas() -> bytes:
+    """The tools as the model sees them: name, description and arguments."""
+    from agno.tools.function import Function
+    from frituur import tools
+
+    return json.dumps([Function.from_callable(f).to_dict() for f in tools.TOOLS], sort_keys=True).encode()
+
+
 def versions(questions: list[dict]) -> dict:
-    """Model, prompt, tools, code, data, questions and settings of this run."""
-    from frituur import agent, tools
+    """Model, prompt, tools, skills, code, data, questions and settings of this run."""
+    from frituur import agent
 
     return {
         "model": config.MODEL,
         "provider": config.PROVIDER or "any",
         "prompt": _short_hash(agent.SYSTEM_PROMPT.encode()),
-        "tools": _short_hash(json.dumps(tools.TOOLS, sort_keys=True).encode()),
+        "tools": _short_hash(_tool_schemas()),
+        "skills": _files_hash([p for p in agent.SKILLS_DIR.rglob("*") if p.is_file()]),
         "agent code": _files_hash(list((config.LAB_DIR / "frituur").glob("*.py"))),
         "eval code": _files_hash(list((config.LAB_DIR / "eval").glob("*.py"))),
         "data": _files_hash([config.DB_PATH, *config.DOCS_DIR.glob("*.md")]),
         "questions": _short_hash(json.dumps(questions, sort_keys=True).encode()),
-        "settings": f"steps {config.MAX_STEPS}, max tokens {config.MAX_TOKENS}, "
-        f"budget {config.MAX_INPUT_TOKENS}, today {config.TODAY}",
+        "settings": f"steps {config.MAX_STEPS}, max tokens {config.MAX_TOKENS}, today {config.TODAY}",
         "git commit": _git_commit(),
     }

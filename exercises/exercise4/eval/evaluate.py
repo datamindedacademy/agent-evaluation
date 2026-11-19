@@ -3,7 +3,7 @@
 Every attempt ends as one of three outcomes:
 - pass:  the grader accepts the answer
 - fail:  the grader rejects it, or the agent itself broke (too many steps,
-         token budget used up, prompt too long for the model)
+         prompt too long for the model)
 - error: something outside the agent went wrong (network, rate limit, the
          provider being down). Errors are not counted as fails: they say
          nothing about the agent, only about the room it ran in.
@@ -18,17 +18,16 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
+from frituur import config, tracing
+from frituur.agent import run_agent
 
 from eval.annotations import annotate
 from eval.detectors import detect
 from eval.graders import grade
-from frituur import config, tracing
-from frituur.agent import run_agent
 
 # Errors caused by the agent itself (its prompt grew too long), so they count
 # as a fail, not as an error.
 AGENT_FAULTS = ("context length", "maximum context", "prompt is too long")
-CUT_OFF_NOTE = "\n\n(cut off at"  # added by the agent when an answer is cut off
 
 
 def load_questions(path: Path) -> list[dict]:
@@ -46,9 +45,9 @@ def outcome_of(grading: dict, answer: str, error: str | None) -> tuple[str, str]
             return "fail", "prompt too long for the model"
         return "error", error[:200]
     if answer.startswith("(the agent stopped"):
-        return "fail", "token budget used up" if "token budget" in answer else "too many steps"
+        return "fail", "too many steps"
     try:
-        g = grade(grading, answer.split(CUT_OFF_NOTE)[0])
+        g = grade(grading, answer)
     except Exception as exc:  # e.g. the LLM judge couldn't be reached: not the agent's fault
         return "error", f"the grader crashed: {exc}"[:200]
     return ("pass" if g.passed else "fail"), g.reason

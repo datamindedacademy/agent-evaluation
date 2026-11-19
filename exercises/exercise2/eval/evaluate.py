@@ -17,11 +17,11 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
+from frituur import config, tracing
+from frituur.agent import run_agent
 
 from eval.annotations import annotate
 from eval.graders import grade
-from frituur import config, tracing
-from frituur.agent import run_agent
 
 # Errors caused by the agent itself (its prompt grew too long), so they count
 # as a fail, not as an error.

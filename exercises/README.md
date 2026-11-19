@@ -53,7 +53,7 @@ uv run python ../scripts/build_answer_key.py   # every questions.yaml, and the h
 
 Every answer is computed from the database, so the answer keys can't drift from the data. `context/frituur-world-notes.md` has the full list of planted flaws and world facts, with every measurement.
 
-Every question has a token budget of 100,000 input tokens over all its model calls (`AGENT_MAX_INPUT_TOKENS`). An agent that uses it up stops and fails, whatever the model. It's a guard rail against cost, and it doesn't change the qwen3-32b results: there, a month of orders crashes on the 40,960-token context first.
+Every question gets at most 10 model calls (`AGENT_MAX_STEPS`). An agent that goes round in circles is stopped and fails, whatever the model. It's a guard rail against cost. The agent runs on [agno](https://docs.agno.com): agno runs the loop, and its own `tool_call_limit` doesn't stop a model that keeps asking for tools, so the limit lives in `frituur/agent.py`.
 
 I measured all the numbers below on qwen3-32b via OpenRouter, pinned to DeepInfra (40,960-token context), with 2 repeats, on 2026-11-12. The world's date is frozen at Sunday 1 November 2026 (`config.TODAY`), because the data stops on 31 October.
 

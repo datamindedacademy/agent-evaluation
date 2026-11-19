@@ -18,7 +18,7 @@ The agent in `frituur/` is the one you inherited in exercise 4. `questions.yaml`
    uv run eval run --label baseline --repeats 2
    ```
 
-2. Review the agent like a colleague would. Read `frituur/agent.py` and `frituur/tools.py`, and the traces of a few questions in Phoenix:
+2. Review the agent like a colleague would. Read `frituur/system_prompt.md` and `frituur/tools.py`, and the traces of a few questions in Phoenix:
 
    - Which tools answer the same kind of question, and which one does the model grab by mistake? Look at h04.
    - Which prompt lines are facts that already live in the documents or the database?

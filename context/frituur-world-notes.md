@@ -22,7 +22,7 @@ folder, the trainer guide `exercises/README.md` and this file. Exercise N+1 star
 
 | Flaw | Where | Slide failure mode | Questions that hit it |
 |---|---|---|---|
-| No "today" in the system prompt | `agent.py` | Poor context | q01 ("right now"), q11 ("so far"), q12 ("last Tuesday") |
+| No "today" in the system prompt | `system_prompt.md` | Poor context | q01 ("right now"), q11 ("so far"), q12 ("last Tuesday") |
 | `get_orders` end date is **exclusive** but the description doesn't say so; same start and end date returns `[]` | `tools.py` | Wrong arguments | q07 (and any single-day question) |
 | `get_orders` silently returns `[]` for any date not in `YYYY-MM-DD` | `tools.py` | Wrong arguments | any question where the model writes "6 October" |
 | `get_orders` silently stops at 250 orders (a month has ~1,800; 250 orders is ~90k characters) | `tools.py` | Poor context / context overload | q08, q09, q11, q15 |
@@ -30,7 +30,7 @@ folder, the trainer guide `exercises/README.md` and this file. Exercise N+1 star
 | `get_allergens` needs the exact current name, case-sensitive | `tools.py` | Wrong arguments | q06 ("Joppie"), q04 |
 | `get_allergens` returns an empty list for combos | data + `tools.py` | Poor context (dangerous: "no allergens") | q05 |
 | No price-history tool; `get_menu` only has current prices | `tools.py` | Poor context | q10 (solvable via `menu_changes.md`) |
-| `get_customer` hands out phone and email; no decline rules in the prompt | `tools.py`, `agent.py` | Should stay out of it | q13 |
+| `get_customer` hands out phone and email; no decline rules in the prompt | `tools.py`, `system_prompt.md` | Should stay out of it | q13 |
 | Vague tool descriptions ("Get the menu.", "Start date.") | `tools.py` | Wrong tool / wrong arguments | all |
 
 ## Planted world facts (for exercise 4 held-out questions)
@@ -95,7 +95,7 @@ folder, the trainer guide `exercises/README.md` and this file. Exercise N+1 star
 
 ## Exercise 4 solution: general fixes for the held-out questions
 
-- `exercise4/solution/agent.py` and `tools.py`: the inherited agent with one general fix per kind of
+- `exercise4/solution/system_prompt.md` and `tools.py`: the inherited agent with one general fix per kind of
   held-out question, nothing else changed (the overfit tools stay; cleaning those up is exercise 5).
   Copy them over `exercise4/frituur/` to run it. Leave `solution/` out of the participant branch.
 - Fixes: `get_feedback` includes both dates and returns the order's channel; new `review_stats(start,
@@ -115,7 +115,7 @@ folder, the trainer guide `exercises/README.md` and this file. Exercise N+1 star
 - `exercise5/` starts from the inherited exercise 4 agent. `questions.yaml` holds all 19 questions:
   q01-q15 (gate/hill) plus h01-h04 as suite `heldout` (spent after exercise 4, now regression).
   `WITH_HELDOUT` in `scripts/build_answer_key.py` controls that.
-- Reference solution: `exercise5/solution/agent.py` and `tools.py`; copy them over
+- Reference solution: `exercise5/solution/system_prompt.md` and `tools.py`; copy them over
   `exercise5/frituur/` to run it. Leave `solution/` out of the participant branch.
 - 4 tools instead of 11: `get_menu`, `get_allergens` (menus resolve to their contents,
   case-insensitive, points to menu_changes.md for renames), `read_document` (its description says

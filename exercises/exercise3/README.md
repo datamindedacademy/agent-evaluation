@@ -62,7 +62,7 @@ You have 45 minutes: about 10 to run the baseline and read traces, 30 to fix, an
 
    Some questions are in two rows: they need both fixes.
 
-   **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/agent.py` or a tool in `frituur/tools.py`, and:
+   **Before you run**, write in `results.md` what you expect the change to do, and what result would make you undo it. Deciding that afterwards is too easy. Then change the prompt in `frituur/system_prompt.md` or a tool in `frituur/tools.py`, and:
 
    ```bash
    uv run eval run --label <what-you-changed> --repeats 2

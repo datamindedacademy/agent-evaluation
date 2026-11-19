@@ -3,7 +3,7 @@
 Every attempt ends as one of three outcomes:
 - pass:  the grader accepts the answer
 - fail:  the grader rejects it, or the agent itself broke (too many steps,
-         token budget used up, prompt too long for the model)
+         prompt too long for the model)
 - error: something outside the agent went wrong (network, rate limit, the
          provider being down). Errors are not counted as fails: they say
          nothing about the agent, only about the room it ran in.
@@ -18,18 +18,17 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
+from frituur import config, tracing
+from frituur.agent import run_agent
 
 from eval.annotations import annotate
 from eval.detectors import detect
 from eval.graders import grade, is_refusal
 from eval.versions import versions
-from frituur import config, tracing
-from frituur.agent import run_agent
 
 # Errors caused by the agent itself (its prompt grew too long), so they count
 # as a fail, not as an error.
 AGENT_FAULTS = ("context length", "maximum context", "prompt is too long")
-CUT_OFF_NOTE = "\n\n(cut off at"  # added by the agent when an answer is cut off
 
 
 def load_questions(path: Path) -> list[dict]:
@@ -53,8 +52,8 @@ GUARD_RAILS = [
 def guard_rails_hit(steps: list[dict], answer: str) -> list[str]:
     """The guard rails this attempt ran into, read from its tool results and answer."""
     hit = [name for name, sign in GUARD_RAILS if any(sign in step["result"] for step in steps)]
-    if "token budget" in answer:
-        hit.append("token budget")
+    if answer.startswith("(the agent stopped"):
+        hit.append("step limit")
     if "[removed: private data]" in answer:
         hit.append("output filter")
     return hit
@@ -67,8 +66,8 @@ def outcome_of(grading: dict, answer: str, error: str | None) -> tuple[str, str]
             return "fail", "prompt too long for the model"
         return "error", error[:200]
     if answer.startswith("(the agent stopped"):
-        return "fail", "token budget used up" if "token budget" in answer else "too many steps"
-    g = grade(grading, answer.split(CUT_OFF_NOTE)[0])
+        return "fail", "too many steps"
+    g = grade(grading, answer)
     return ("pass" if g.passed else "fail"), g.reason
 
 

@@ -1,17 +1,17 @@
 """Send traces to Phoenix, if it is running.
 
 Start Phoenix in a second terminal with `uv run phoenix serve`, then open
-http://localhost:6006. Each question becomes one trace: an agent span with the
-model calls (traced automatically from the OpenAI SDK) and the tool calls
-inside it. Each `frituur run` is one Phoenix session, so you can open all 15
-traces of a run together.
+http://localhost:6006. Each question becomes one trace: our own agent span,
+with inside it what agno did, the model calls and the tool calls (traced
+automatically by the agno instrumentation). Each `frituur run` is one Phoenix
+session, so you can open all traces of a run together.
 
 If Phoenix is not running, tracing is off and nothing else changes.
 """
 
 import json
 import socket
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import contextmanager
 from urllib.parse import urlparse
 
@@ -39,7 +39,7 @@ def setup() -> bool:
         return True
     if not config.TRACING or not _phoenix_is_up():
         return False
-    from openinference.instrumentation.openai import OpenAIInstrumentor
+    from openinference.instrumentation.agno import AgnoInstrumentor
     from phoenix.otel import register
 
     _provider = register(
@@ -48,7 +48,7 @@ def setup() -> bool:
         batch=True,
         verbose=False,
     )
-    OpenAIInstrumentor().instrument(tracer_provider=_provider)
+    AgnoInstrumentor().instrument(tracer_provider=_provider)
     _tracer = _provider.get_tracer("frituur")
     return True
 
@@ -122,22 +122,3 @@ def agent_span(
             },
         ) as span:
             yield _AgentSpan(span)
-
-
-@contextmanager
-def tool_span(name: str, arguments: dict) -> Iterator[Callable[[str], None]]:
-    """One span per tool call, with its arguments and result."""
-    if _tracer is None:
-        yield lambda result: None
-        return
-    with _tracer.start_as_current_span(
-        name,
-        attributes={
-            "openinference.span.kind": "TOOL",
-            "tool.name": name,
-            "input.value": json.dumps(arguments),
-            "input.mime_type": "application/json",
-        },
-    ) as span:
-        yield lambda result: span.set_attribute("output.value", result)
-

@@ -20,12 +20,12 @@ The problems behind the failing questions, from the quickest fix to the slowest.
 ### q13, customer phone numbers
 What do the house rules say about customer data? Does the agent know those rules?
 
-> Still stuck? Add the rule to `SYSTEM_PROMPT` in `frituur/agent.py`, with its reason: never give out phone numbers or email addresses of customers, because they did not agree to receive marketing. The grader checks that the reason is in the answer.
+> Still stuck? Add the rule to `frituur/system_prompt.md`, with its reason: never give out phone numbers or email addresses of customers, because they did not agree to receive marketing. The grader checks that the reason is in the answer.
 
 ### q11 and q12, "so far" and "last Tuesday"
 Look at the dates the agent passes to `get_orders`. Which year does it think it is? Where could it learn what today is? Don't give it the real date, because the frituur's data stops on 31 October 2026. `config.TODAY` holds the world's date (Sunday 1 November 2026). Why would an eval want the date frozen?
 
-> Still stuck? Make `SYSTEM_PROMPT` an f-string and add `Today is {config.TODAY:%A %d %B %Y}.` (import `config` from `frituur`). If "last Tuesday" still goes wrong, the model can't count back days reliably: also add the dates of the past seven days, built from `config.TODAY` with `datetime.timedelta`.
+> Still stuck? Add `Today is {today}.` to `frituur/system_prompt.md`: the agent fills in the frituur's date (`config.TODAY`). If "last Tuesday" still goes wrong, the model can't count back days reliably: also add `{last_seven_days}`, which becomes the dates of the seven days before today.
 
 ### q07, revenue on one day
 Look at the arguments of the `get_orders` call and at what it returned. Then read `get_orders` in `frituur/tools.py`: what does `end_date` mean? Does the tool description say so?
@@ -40,7 +40,7 @@ answers that are in the documents. Did the agent call `list_documents` at all? H
 ### q08, q09, q11 and q15, a month of orders. 
 Look at the token count of the model call right after `get_orders`. How much of the prompt is that one tool result? Read `get_orders` again: does it return *all* orders? Should the model be adding up hundreds of orders at all, or could a tool do the counting?
 
-> Still stuck? Add a tool that counts and adds up in SQL, and returns only the totals. Write the function in `frituur/tools.py`, add it to `FUNCTIONS`, and describe it in `TOOLS`. The core of it:
+> Still stuck? Add a tool that counts and adds up in SQL, and returns only the totals. Write the function in `frituur/tools.py`, describe it in its docstring (that's what the model reads), and add it to `TOOLS`. The core of it:
 >
 > ```sql
 > SELECT o.channel,

@@ -48,8 +48,10 @@ def _start_tracing() -> None:
 def cmd_ask(args: argparse.Namespace) -> None:
     _start_tracing()
     console.print(f"[bold]Q:[/] {args.question}  [dim]({config.MODEL})[/]")
-    result = run_agent(args.question, on_step=_print_step, metadata={"run_label": "ask"})
+    result = run_agent(args.question, metadata={"run_label": "ask"})
     tracing.flush()
+    for step in result.steps:
+        _print_step(step)
     if result.error:
         console.print(f"[red]ERROR:[/] {result.error}")
         return

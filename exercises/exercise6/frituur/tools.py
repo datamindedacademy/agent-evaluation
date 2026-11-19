@@ -7,15 +7,19 @@ all: the privacy rule lives in the data access, not only in the prompt.
 
 Reference solution for exercise 5. To try it, copy this file and
 agent.py over the ones in ../frituur/.
+
+Each tool is a plain Python function that returns a string (what the model
+sees). agno turns each function into a tool the model can call: the name of
+the function, its docstring and its type hints are all the model sees, never
+the code. So the docstring is the tool's description, and the Args section
+describes the arguments. To add a tool: write the function, with a docstring,
+and add it to TOOLS at the bottom.
 """
 
 import difflib
 import json
 import sqlite3
 import time
-from collections.abc import Callable
-
-from openai.types.chat import ChatCompletionFunctionToolParam
 
 from frituur.config import DB_PATH, DOCS_DIR
 
@@ -89,7 +93,7 @@ def _deny_private_columns(action: int, table: str | None, column: str | None, *_
 
 
 def get_menu() -> str:
-    """The current menu with current prices; a menu (combo) lists what is in it."""
+    """The current menu with current prices. A menu (combo) lists the products in it."""
     with _db() as con:
         rows = con.execute(
             """SELECT p.product_id, p.name, p.category, ph.price_eur
@@ -111,7 +115,12 @@ def get_menu() -> str:
 
 
 def get_allergens(product_name: str) -> str:
-    """The allergens of a product. For a menu: the allergens of everything in it."""
+    """The allergens of a product or a menu (a menu: the allergens of everything in it). Use this
+    for every allergen question.
+
+    Args:
+        product_name: The product or menu, e.g. 'Bicky Menu'.
+    """
     with _db() as con:
         names = [r["name"] for r in con.execute("SELECT name FROM products")]
         match = next((n for n in names if n.lower() == product_name.strip().lower()), None)
@@ -138,7 +147,14 @@ def get_allergens(product_name: str) -> str:
 
 
 def read_document(name: str) -> str:
-    """The full text of one of the frituur's documents."""
+    """Read one of the frituur's documents. house_rules.md: opening hours, how the food is made,
+    the delivery app and its commission, refunds, customer data, alcohol. menu_changes.md: price
+    changes, renamed and new products, with dates. logbook.md: what happened on which day
+    (closures, events, supplier news).
+
+    Args:
+        name: house_rules.md, menu_changes.md or logbook.md
+    """
     path = DOCS_DIR / name
     if path.parent != DOCS_DIR or not path.is_file():
         return f"No document called '{name}'. The documents are: {sorted(p.name for p in DOCS_DIR.glob('*.md'))}"
@@ -146,7 +162,37 @@ def read_document(name: str) -> str:
 
 
 def query_database(sql: str) -> str:
-    """Run one read-only SELECT on the frituur's database; at most MAX_ROWS rows come back."""
+    """Run one read-only SQL SELECT (SQLite) on the frituur's data, for every question about
+    numbers: sales, revenue, orders, reviews, deliveries, prices in the past. Let SQL do the
+    counting and adding (COUNT, SUM, AVG, GROUP BY); at most 100 rows come back. Customer phone
+    numbers and email addresses cannot be read.
+    Views (use these):
+    - sales(order_id, ordered_at, business_day, channel, payment_method, product, category,
+    quantity, unit_price_eur, revenue_eur)
+      one row per order line, so count orders with COUNT(DISTINCT order_id); channel is counter,
+    phone or
+      delivery_app; category is fries, snack, sauce, drink or combo
+    - pieces_sold(order_id, ordered_at, business_day, channel, product, category, pieces)
+      like sales, but a menu (combo) counts as the products inside it: use it to count snacks
+    - reviews(feedback_id, submitted_at, rating, comment, order_id, channel, ordered_at): rating
+    1 to 5
+    - deliveries(delivered_on, supplier, supplies, item, quantity, unit, unit_cost_eur,
+    total_eur)
+    - prices(product, category, price_eur, valid_from, valid_to): valid_to NULL is the current
+    price
+    business_day follows the shifts: an order at 00:30 on Saturday belongs to Friday's evening.
+    Use business_day for a day or a shift; use ordered_at for a calendar month or year, and for
+    the
+    delivery app's commission (the app counts by order time).
+    Dates are text: ordered_at '2026-10-06T19:12:40', submitted_at likewise, delivered_on
+    '2026-10-06'.
+    To compare two views (e.g. deliveries.item with pieces_sold.product), first SUM each one per
+    product in its own subquery, then join the two results: joining the raw rows multiplies
+    them.
+
+    Args:
+        sql: One SQLite SELECT statement.
+    """
     con = _db()
     try:
         con.executescript(VIEWS)
@@ -166,63 +212,5 @@ def query_database(sql: str) -> str:
     return json.dumps(result, default=str)
 
 
-# Tool name (as the model sees it in TOOLS) -> the Python function that runs it.
-FUNCTIONS: dict[str, Callable[..., str]] = {
-    "get_menu": get_menu,
-    "get_allergens": get_allergens,
-    "read_document": read_document,
-    "query_database": query_database,
-}
-
-
-def _tool(name: str, description: str, properties: dict | None = None) -> ChatCompletionFunctionToolParam:
-    return {
-        "type": "function",
-        "function": {
-            "name": name,
-            "description": description,
-            "parameters": {
-                "type": "object",
-                "properties": properties or {},
-                "required": list(properties or {}),
-            },
-        },
-    }
-
-
-TOOLS: list[ChatCompletionFunctionToolParam] = [
-    _tool("get_menu", "The current menu with current prices. A menu (combo) lists the products in it."),
-    _tool(
-        "get_allergens",
-        "The allergens of a product or a menu (a menu: the allergens of everything in it). "
-        "Use this for every allergen question.",
-        {"product_name": {"type": "string", "description": "The product or menu, e.g. 'Bicky Menu'."}},
-    ),
-    _tool(
-        "read_document",
-        "Read one of the frituur's documents. house_rules.md: opening hours, how the food is made, "
-        "the delivery app and its commission, refunds, customer data, alcohol. menu_changes.md: price "
-        "changes, renamed and new products, with dates. logbook.md: what happened on which day "
-        "(closures, events, supplier news).",
-        {"name": {"type": "string", "description": "house_rules.md, menu_changes.md or logbook.md"}},
-    ),
-    _tool(
-        "query_database",
-        "Run one read-only SQL SELECT (SQLite) on the frituur's data, for every question about numbers: "
-        "sales, revenue, orders, reviews, deliveries, prices in the past. Let SQL do the counting and "
-        "adding (COUNT, SUM, AVG, GROUP BY); at most 100 rows come back. Customer phone numbers and "
-        "email addresses cannot be read.\n" + SCHEMA,
-        {"sql": {"type": "string", "description": "One SQLite SELECT statement."}},
-    ),
-]
-
-
-def call_tool(name: str, arguments: dict) -> str:
-    """Run a tool by name. Errors are returned to the model as text."""
-    func = FUNCTIONS.get(name)
-    if func is None:
-        return f"Unknown tool '{name}'."
-    try:
-        return func(**arguments)
-    except Exception as exc:  # the model sees the error and can retry
-        return f"Error in {name}: {exc}"
+# The tools the agent gets.
+TOOLS = [get_menu, get_allergens, read_document, query_database]
