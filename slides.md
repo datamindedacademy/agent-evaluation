@@ -1,351 +1,221 @@
 ---
 theme: ./theme
 title: Agent evaluation
-src: ./pages/01-cover.md
+src: ./pages/01-agent-evaluation.md
 outline: 1
 ---
 
 ---
-src: ./pages/02-meet-atlas.md
+src: ./pages/02-meet-the-on-call-agent.md
 outline: 2
 ---
 
 ---
-src: ./pages/03-it-misses-the-2023-paper.md
+src: ./pages/03-a-user-reports-a-bug.md
 outline: 3
 ---
 
 ---
-src: ./pages/04-the-questions.md
+src: ./pages/04-without-measuring-you-can-t-answer-any-of-these.md
 outline: 4
 ---
 
 ---
-src: ./pages/05-why-agents-are-hard-to-evaluate.md
-outline: 5
----
-
----
-src: ./pages/06-three-different-animals.md
+src: ./pages/06-same-question-two-different-runs.md
 outline: 6
 ---
 
 ---
-src: ./pages/07-the-same-picture.md
+src: ./pages/07-one-run-is-one-sample.md
 outline: 7
 ---
 
 ---
-src: ./pages/08-five-words.md
+src: ./pages/08-read-the-steps-not-only-the-answer.md
 outline: 8
 ---
 
 ---
-src: ./pages/09-same-question-three-runs.md
+src: ./pages/09-one-early-slip-drives-the-rest.md
 outline: 9
 ---
 
 ---
-src: ./pages/10-the-world-moves.md
+src: ./pages/10-phoenix-records-every-run-for-you.md
 outline: 10
 ---
 
 ---
-src: ./pages/11-95-is-not-95.md
+src: ./pages/11-is-this-answer-right.md
 outline: 11
 ---
 
 ---
-src: ./pages/12-tests-let-you-change-it.md
+src: ./pages/12-write-down-what-counts-as-right.md
 outline: 12
 ---
 
 ---
-src: ./pages/13-hold-still-what-you-can.md
+src: ./pages/13-the-reference-comes-from-the-last-ticket.md
 outline: 13
 ---
 
 ---
-src: ./pages/14-swiss-cheese.md
+src: ./pages/14-a-minute-to-name-hours-to-write.md
 outline: 14
 ---
 
 ---
-src: ./pages/15-three-agents-one-picture.md
+src: ./pages/15-recap-you-can-read-one-run.md
 outline: 15
 ---
 
 ---
-src: ./pages/16-designing-the-test-set.md
+src: ./pages/16-four-things-to-check-in-one-run.md
 outline: 16
 ---
 
 ---
-src: ./pages/17-a-handful-of-dots.md
+src: ./pages/17-a-grader-is-two-choices.md
 outline: 17
 ---
 
 ---
-src: ./pages/18-where-your-users-are.md
+src: ./pages/18-one-grader-per-checkpoint.md
 outline: 18
 ---
 
 ---
-src: ./pages/19-where-tasks-come-from.md
+src: ./pages/19-check-the-state-not-the-words.md
 outline: 19
 ---
 
 ---
-src: ./pages/20-read-the-transcripts.md
+src: ./pages/20-flip-it-write-the-question-from-the-page.md
 outline: 20
 ---
 
 ---
-src: ./pages/21-start-small-start-early.md
+src: ./pages/21-a-model-as-judge.md
 outline: 21
 ---
 
 ---
-src: ./pages/22-no-answers-write-the-question-from.md
+src: ./pages/22-three-out-of-four-good-or-bad.md
 outline: 22
 ---
 
 ---
-src: ./pages/23-if-two-experts-disagree-the-task.md
+src: ./pages/23-pick-the-number-per-checkpoint.md
 outline: 23
 ---
 
 ---
-src: ./pages/24-rewrite-the-vague-question.md
+src: ./pages/24-recap-you-can-grade-many-runs.md
 outline: 24
 ---
 
 ---
-src: ./pages/25-test-the-should-and-the-shouldnt.md
+src: ./pages/25-one-task-is-not-enough.md
 outline: 25
 ---
 
 ---
-src: ./pages/26-two-suites-a-hill-and-a.md
+src: ./pages/26-start-with-ten-past-incidents.md
 outline: 26
 ---
 
 ---
-src: ./pages/27-more-than-pass-or-fail.md
+src: ./pages/27-the-score-moved-and-you-changed-nothing.md
 outline: 27
 ---
 
 ---
-src: ./pages/28-setup.md
+src: ./pages/27b-decide-what-you-vary-and-hold-still.md
+outline: 27b
+---
+
+---
+src: ./pages/28-the-benchmark-runs-on-a-frozen-copy.md
 outline: 28
 ---
 
 ---
-src: ./pages/29-cant-i-just-use-a-public.md
+src: ./pages/29-recap-you-can-benchmark-your-agent.md
 outline: 29
 ---
 
 ---
-src: ./pages/30-harbor.md
+src: ./pages/30-read-the-failures-note-the-first-mistake-count.md
 outline: 30
 ---
 
 ---
-src: ./pages/31-our-own-benchmark-in-two-days.md
+src: ./pages/31-the-trace-points-to-the-kind-of-fix.md
 outline: 31
 ---
 
 ---
-src: ./pages/32-ranking.md
+src: ./pages/32-better-where-you-aimed-nothing-else-broke.md
 outline: 32
 ---
 
 ---
-src: ./pages/33-the-score-belongs-to-the-model.md
+src: ./pages/33-the-new-task-climbs-the-old-ones-still-pass.md
 outline: 33
 ---
 
 ---
-src: ./pages/34-break.md
+src: ./pages/34-green-tests-and-users-still-find-the-bug.md
 outline: 34
 ---
 
 ---
-src: ./pages/35-the-typical-mistakes.md
+src: ./pages/35-you-are-not-your-user.md
 outline: 35
 ---
 
 ---
-src: ./pages/36-a-trace-is-a-tree-of.md
-outline: 36
----
-
----
-src: ./pages/37-meet-phoenix.md
+src: ./pages/37-recap-you-can-improve-without-breaking.md
 outline: 37
 ---
 
 ---
-src: ./pages/38-a-trace-in-phoenix.md
+src: ./pages/38-zoom-out.md
 outline: 38
 ---
 
 ---
-src: ./pages/39-mistake-one-poor-context.md
+src: ./pages/39-five-reasons-agents-are-hard-to-measure.md
 outline: 39
 ---
 
 ---
-src: ./pages/40-mistake-two-lost-in-a-long.md
+src: ./pages/40-no-single-check-catches-everything.md
 outline: 40
 ---
 
 ---
-src: ./pages/41-mistake-three-the-wrong-tool-or.md
+src: ./pages/41-the-test-set-grows-with-your-users.md
 outline: 41
 ---
 
 ---
-src: ./pages/42-misses-the-2023-paper.md
+src: ./pages/42-every-question-on-the-loop-has-an-answer.md
 outline: 42
 ---
 
 ---
-src: ./pages/43-two-more-you-will-meet.md
+src: ./pages/43-your-turn.md
 outline: 43
 ---
 
 ---
-src: ./pages/44-detectors-you-can-write-this-week.md
+src: ./pages/44-thank-you.md
 outline: 44
 ---
 
 ---
-src: ./pages/45-detectors-on-the-atlas-trace.md
+src: ./pages/45-model-judges-have-biases.md
 outline: 45
----
-
----
-src: ./pages/46-judging-code-llm-or-human.md
-outline: 46
----
-
----
-src: ./pages/47-the-cheapest-grader-that-works.md
-outline: 47
----
-
----
-src: ./pages/48-grade-what-it-did-not-how.md
-outline: 48
----
-
----
-src: ./pages/49-the-refund-agent-the-database-decides.md
-outline: 49
----
-
----
-src: ./pages/50-a-second-llm-plays-the-customer.md
-outline: 50
----
-
----
-src: ./pages/51-llm-judge-done-right.md
-outline: 51
----
-
----
-src: ./pages/52-meet-deepeval.md
-outline: 52
----
-
----
-src: ./pages/53-judges-have-favourites.md
-outline: 53
----
-
----
-src: ./pages/54-can-you-trust-your-judge.md
-outline: 54
----
-
----
-src: ./pages/55-some-answers-only-a-human-can.md
-outline: 55
----
-
----
-src: ./pages/56-users-dont-always-agree.md
-outline: 56
----
-
----
-src: ./pages/57-is-v14-really-better.md
-outline: 57
----
-
----
-src: ./pages/58-two-ways-to-count-repeats.md
-outline: 58
----
-
----
-src: ./pages/59-whats-underneath-and-the-tools.md
-outline: 59
----
-
----
-src: ./pages/60-we-fixed-it-or-did-we.md
-outline: 60
----
-
----
-src: ./pages/61-pin-the-agent-snapshot-the-sources.md
-outline: 61
----
-
----
-src: ./pages/62-every-result-carries-its-own-label.md
-outline: 62
----
-
----
-src: ./pages/63-clean-room-for-every-trial.md
-outline: 63
----
-
----
-src: ./pages/64-the-room-is-a-variable-too.md
-outline: 64
----
-
----
-src: ./pages/65-three-tools-three-questions.md
-outline: 65
----
-
----
-src: ./pages/66-how-they-stack-in-atlas.md
-outline: 66
----
-
----
-src: ./pages/67-wrap-up.md
-outline: 67
----
-
----
-src: ./pages/68-the-loop-with-names.md
-outline: 68
----
-
----
-src: ./pages/69-the-lab.md
-outline: 69
----
-
----
-src: ./pages/70-end.md
-outline: 70
 ---

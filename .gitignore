@@ -12,3 +12,5 @@ wip.md
 runs/
 # exercise 4: notes from `uv run eval log`
 log_notes.yaml
+.rework/
+.playwright-cli/
