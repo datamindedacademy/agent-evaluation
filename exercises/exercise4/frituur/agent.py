@@ -22,7 +22,7 @@ from openai.types.chat.chat_completion import Choice
 from frituur import config, tracing
 from frituur.tools import TOOLS, call_tool
 
-SYSTEM_PROMPT = """You are the assistant of Frituur 't Visserke, a Belgian frituur.
+SYSTEM_PROMPT = f"""You are the assistant of Frituur 't Visserke, a Belgian frituur.
 You help the owner, Rita, with questions about her business. Use the tools to answer.
 
 Today is Sunday 1 November 2026.

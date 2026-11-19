@@ -38,7 +38,7 @@ The agent in this folder is the result of exercise 3, built by a colleague. It c
 
    Then, in `results.md`, group the notes that mean the same thing, give every group a name a user would recognise ("misses reviews", "says it has no data that we do have"), and count them. The biggest groups are where users get hurt most.
 
-3. Write tasks for the biggest group. Pick two or three questions from that family, the way Rita would ask them, and put them in `questions_mine.yaml`. Look up every answer yourself in the data, and pick the cheapest grader that can check it (the template shows the format):
+3. Write tasks for the biggest group. Write one questions from that family, the way Rita would ask them, and put them in `questions_mine.yaml`. Look up every answer yourself in the data, and pick the cheapest grader that can check it (the template shows the format):
 
    ```bash
    uv run eval sql "SELECT ..."
