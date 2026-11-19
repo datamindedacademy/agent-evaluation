@@ -9,6 +9,8 @@ Agents in production need fixes and improvements to stand the test of time, and 
 
 Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14, `uv` and the GitHub CLI, installs every exercise, creates `exercises/.env` and starts Phoenix. The first build takes a few minutes; if a setup step fails, the creation log ends with the steps to rerun. Pick a machine with at least 4 cores. Codespaces asks for an `LLM_API_KEY` secret when you create the codespace: fill it in, and you don't have to edit `.env`.
 
+When the codespace opens, VS Code asks whether to allow automatic tasks in this folder: choose **Allow**. That starts Phoenix in a terminal named Phoenix, a terminal at the bottom, and [opencode](#a-coding-assistant) on the right.
+
 ## Getting started locally
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Then:

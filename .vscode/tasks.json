@@ -1,7 +1,8 @@
 {
   "version": "2.0.0",
-  // Runs on its own when the folder opens, because .vscode/settings.json sets
-  // task.allowAutomaticTasks to "on".
+  // These run when the folder opens, once you allow automatic tasks: VS Code asks the first
+  // time. A repository can't allow them for you; task.allowAutomaticTasks only counts in
+  // your own user settings.
   "tasks": [
     {
       // Opens a normal terminal at the bottom and opencode on the right, like Ctrl+Esc.

@@ -40,7 +40,7 @@
         "chat.disableAIFeatures": true,
         "github.copilot.enable": { "*": false },
         "workbench.secondarySideBar.defaultVisibility": "hidden"
-        // task.allowAutomaticTasks is in .vscode/settings.json: VS Code ignores it here.
+        // task.allowAutomaticTasks can't go here: VS Code only reads it from user settings.
       },
       "extensions": [
         "ms-python.python",
