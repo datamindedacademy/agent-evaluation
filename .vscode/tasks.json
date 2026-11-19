@@ -1,16 +1,26 @@
 {
   "version": "2.0.0",
+  // Runs on its own when the folder opens, because .vscode/settings.json sets
+  // task.allowAutomaticTasks to "on".
   "tasks": [
     {
-      // Starts opencode in a terminal when the folder opens. It runs the opencode binary itself,
-      // not the extension's Ctrl+Esc command: at folder open the extension isn't loaded yet.
-      // Runs on its own because .vscode/settings.json sets task.allowAutomaticTasks to "on".
-      "label": "opencode",
+      // Opens a normal terminal at the bottom and opencode on the right, like Ctrl+Esc.
+      // Resolving each ${command:...} runs that command; the echo itself does nothing.
+      // It waits for "Wait for extensions" first: at folder open the opencode extension
+      // isn't loaded yet, and its command doesn't exist.
+      "label": "Open terminal and opencode",
       "type": "shell",
-      "command": "opencode",
-      "options": { "cwd": "${workspaceFolder}" },
-      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "close": true },
+      "command": "echo ${command:workbench.action.terminal.new} ${command:opencode.openTerminal}",
+      "dependsOn": "Wait for extensions",
+      "presentation": { "reveal": "never", "close": true },
       "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Wait for extensions",
+      "type": "shell",
+      "command": "sleep 8",
+      "presentation": { "reveal": "never", "close": true },
       "problemMatcher": []
     },
     {
