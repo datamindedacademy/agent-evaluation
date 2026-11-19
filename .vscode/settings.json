@@ -1,0 +1,5 @@
+{
+  // Let .vscode/tasks.json open opencode when the folder opens, without asking. In the
+  // devcontainer's settings VS Code ignores this one; here, in the workspace settings, it counts.
+  "task.allowAutomaticTasks": "on"
+}

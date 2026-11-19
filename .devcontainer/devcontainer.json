@@ -41,9 +41,8 @@
         // built-in AI features, and keep the chat side bar closed.
         "chat.disableAIFeatures": true,
         "github.copilot.enable": { "*": false },
-        "workbench.secondarySideBar.defaultVisibility": "hidden",
-        // Let .vscode/tasks.json open opencode when the folder opens, without asking.
-        "task.allowAutomaticTasks": "on"
+        "workbench.secondarySideBar.defaultVisibility": "hidden"
+        // task.allowAutomaticTasks is in .vscode/settings.json: VS Code ignores it here.
       },
       "extensions": [
         "ms-python.python",
