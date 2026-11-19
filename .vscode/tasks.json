@@ -2,14 +2,14 @@
   "version": "2.0.0",
   "tasks": [
     {
-      // Opens opencode next to the editor when the folder opens, like pressing Ctrl+Esc.
-      // Resolving ${command:opencode.openTerminal} runs the opencode extension's command;
-      // the echo itself does nothing. Runs on its own because the workspace sets
-      // task.allowAutomaticTasks to "on" in .vscode/settings.json.
+      // Starts opencode in a terminal when the folder opens. It runs the opencode binary itself,
+      // not the extension's Ctrl+Esc command: at folder open the extension isn't loaded yet.
+      // Runs on its own because .vscode/settings.json sets task.allowAutomaticTasks to "on".
       "label": "Open opencode",
       "type": "shell",
-      "command": "echo ${command:opencode.openTerminal}",
-      "presentation": { "reveal": "never", "close": true },
+      "command": "opencode",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "close": true },
       "runOptions": { "runOn": "folderOpen" },
       "problemMatcher": []
     }
