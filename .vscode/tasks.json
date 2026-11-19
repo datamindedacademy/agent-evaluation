@@ -3,13 +3,10 @@
   // These run when the folder opens, once you allow automatic tasks: VS Code asks the first
   // time. A repository can't allow them for you; task.allowAutomaticTasks only counts in
   // your own user settings.
-  //
   // opencode doesn't start from here: its extension's command does nothing when a task calls
   // it. Press Ctrl+Esc to open it next to the editor.
   "tasks": [
     {
-      // Run by hand: Tasks: Run Task -> opencode. Starts opencode in a terminal, in the
-      // exercise folder you pick. (Ctrl+Esc opens it next to the editor, at the repo root.)
       "label": "opencode",
       "type": "shell",
       "command": "opencode",
@@ -18,8 +15,6 @@
       "problemMatcher": []
     },
     {
-      // Opens a normal terminal at the bottom. Resolving ${command:...} runs that command;
-      // the echo itself does nothing.
       "label": "Terminal",
       "type": "shell",
       "command": "echo ${command:workbench.action.terminal.new}",

@@ -3,11 +3,8 @@
   "image": "mcr.microsoft.com/devcontainers/python:3.14-bookworm",
   "features": {
     "ghcr.io/va-h/devcontainers-features/uv:1": {},
-    // Exercise 4 puts the eval gate in CI: with gh you push, open a PR and `gh run watch` from the terminal.
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // Seven venvs that each hold Phoenix, Phoenix itself, and evals that make parallel model calls:
-  // 2 cores is too slow for that.
   "hostRequirements": { "cpus": 4 },
   // Codespaces asks for these when the codespace is created. The exercises read LLM_API_KEY
   // from the environment first, so with this secret set nobody has to edit .env.
@@ -23,16 +20,12 @@
   // Install every exercise, create exercises/.env from the example if it isn't there yet,
   // and install opencode (configured in opencode.json at the repo root).
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  // Phoenix starts from .vscode/tasks.json when the folder opens, in its own terminal.
-  // (Started in the background from postStartCommand, Codespaces kills it.)
   // Open VS Code only once setup is done, so the tasks in .vscode/tasks.json find everything installed.
   "waitFor": "postCreateCommand",
   "customizations": {
     "vscode": {
       "settings": {
-        // Each exercise has its own .venv and `uv run` picks it. Don't let the Python extension
-        // type `source .venv/bin/activate` into new terminals: it lands in opencode's terminal
-        // and stops it, and uv only warns that VIRTUAL_ENV doesn't match the project.
+        // Each exercise has its own .venv and `uv run` picks it.
         "python.terminal.activateEnvironment": false,
         "python-envs.terminal.autoActivationType": "off",
         // The coding assistant in this course is opencode: hide Copilot Chat and the other
@@ -40,10 +33,7 @@
         "chat.disableAIFeatures": true,
         "github.copilot.enable": { "*": false },
         "workbench.secondarySideBar.defaultVisibility": "hidden",
-        // Start with fresh terminals on every window (re)load: the tasks in .vscode/tasks.json
-        // open them again, and restored ones would pile up next to them.
         "terminal.integrated.enablePersistentSessions": false
-        // task.allowAutomaticTasks can't go here: VS Code only reads it from user settings.
       },
       "extensions": [
         "ms-python.python",
