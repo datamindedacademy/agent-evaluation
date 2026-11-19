@@ -43,7 +43,7 @@ cd exercises
 cp .env.example .env    # then fill in LLM_API_KEY
 ```
 
-Every question the agent answers becomes a trace in Phoenix, at http://localhost:6006. In the devcontainer Phoenix already runs, in its own terminal that opens with the codespace: leave that terminal open. Locally, start it in a second terminal and leave it running:
+Every question the agent answers becomes a trace in Phoenix, at http://localhost:6006. In the devcontainer Phoenix already runs, in a terminal named Phoenix that starts with the codespace: leave it running. Locally, start it in a second terminal and leave it running:
 
 ```bash
 cd exercises/exercise1

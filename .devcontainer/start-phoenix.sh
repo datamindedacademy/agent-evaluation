@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs as the postAttachCommand: every time VS Code connects to the codespace. Runs Phoenix in
-# the foreground, in its own terminal, so every question the agent answers becomes a trace at
+# Runs from the "Phoenix" task in .vscode/tasks.json when the folder opens. Runs Phoenix in the
+# foreground of that terminal, so every question the agent answers becomes a trace at
 # http://localhost:6006. (Started in the background from postStartCommand, Codespaces kills it.)
 # Phoenix keeps its data in ~/.phoenix, so traces survive a restart.
 cd "$(dirname "$0")/../exercises/exercise1" || exit 0

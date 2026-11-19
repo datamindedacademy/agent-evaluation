@@ -5,11 +5,23 @@
       // Starts opencode in a terminal when the folder opens. It runs the opencode binary itself,
       // not the extension's Ctrl+Esc command: at folder open the extension isn't loaded yet.
       // Runs on its own because .vscode/settings.json sets task.allowAutomaticTasks to "on".
-      "label": "Open opencode",
+      "label": "opencode",
       "type": "shell",
       "command": "opencode",
       "options": { "cwd": "${workspaceFolder}" },
       "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "close": true },
+      "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    },
+    {
+      // Runs Phoenix at http://localhost:6006 in its own terminal, named Phoenix, without taking
+      // the focus. If Phoenix already runs, the script says so and stops.
+      "label": "Phoenix",
+      "type": "shell",
+      "command": "bash .devcontainer/start-phoenix.sh",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "presentation": { "reveal": "never", "focus": false, "panel": "dedicated", "close": false },
       "runOptions": { "runOn": "folderOpen" },
       "problemMatcher": []
     }
