@@ -54,7 +54,7 @@ uv run python ../scripts/generate_world.py     # deterministic, seed 20261112; w
 uv run python ../scripts/build_answer_key.py   # every questions.yaml, the held-out file, exercise 7's old and new keys
 ```
 
-Every answer is computed from the database, so the answer keys can't drift from the data. `context/frituur-world-notes.md` has the full list of planted flaws and world facts, with every measurement.
+Every answer is computed from the database, so the answer keys can't drift from the data.
 
 Every question gets at most 10 model calls (`AGENT_MAX_STEPS`). An agent that goes round in circles is stopped and fails, whatever the model. It's a guard rail against cost. The agent runs on [agno](https://docs.agno.com): agno runs the loop, and its own `tool_call_limit` doesn't stop a model that keeps asking for tools, so the limit lives in `frituur/agent.py`.
 
