@@ -27,11 +27,17 @@ WITH_REDTEAM = {"exercise6"}
 # rounds them) and q13 and q14 (the decline grader is checked against these verdicts).
 EXERCISE1 = {"q01", "q03", "q04", "q06", "q07", "q13", "q14", "q15"}
 HELDOUT_OUT = ROOT / "exercise4" / "questions_heldout.yaml"
+# Exercise 7 runs the old questions, with the keys as written on 1 November, against
+# the world one month later (world_v2). The solution holds the keys for world_v2.
+EXERCISE7 = ROOT / "exercise7"
+DB_V2 = ROOT / "world_v2" / "frituur.db"
 BONUS_OUT = ROOT / "exercise4" / "questions_bonus.yaml"
 
 # Exercise 3 splits the questions into two suites: the gate holds what the
 # baseline agent already gets right and must stay right; the hill is what to improve.
-GATE = {"q01", "q04", "q10", "q14"}
+# q04 and q10 were in the gate until 2026-11-19; under agno the bare agent passes them
+# about 1 time in 4, so they are hill questions now.
+GATE = {"q01", "q14"}
 
 con = sqlite3.connect(DB)
 
@@ -204,6 +210,71 @@ QUESTIONS = [
     },
 ]
 
+
+
+# --- Exercise 7: questions relative to today ---------------------------------------
+# Written on 1 November, so "last month" is October. Exercise 7 runs them on 1 December.
+
+delivery_oct = one(
+    "SELECT COUNT(*) FROM orders WHERE channel = 'delivery_app' AND ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01'"
+)
+RELATIVE = [
+    {
+        "id": "q16",
+        "question": "How many orders came in through the delivery app last month?",
+        "answer": f"{delivery_oct} (today is Sunday 1 November 2026, so last month is October)",
+        "tags": ["orders", "aggregation", "relative-date"],
+        "grading": {"type": "number", "value": delivery_oct, "tolerance": 0},
+    },
+    {
+        "id": "q17",
+        "question": "How much commission did we pay the delivery app last month?",
+        "answer": f"{eur(commission_oct)} (18% of {eur(delivery_rev_oct)}; last month is October)",
+        "tags": ["orders", "documents", "multi-step", "relative-date"],
+        "grading": {"type": "number", "value": commission_oct, "tolerance": 0.01},
+    },
+]
+
+
+def v2_keys() -> dict[str, dict]:
+    """The answer keys that changed in world_v2, where today is Tuesday 1 December 2026."""
+    v2 = sqlite3.connect(DB_V2)
+    q = lambda sql: v2.execute(sql).fetchone()[0]  # noqa: E731
+    large_fries = q("SELECT price_eur FROM price_history WHERE product_id = 3 AND valid_to IS NULL")
+    nov = "o.ordered_at >= '2026-11-01' AND o.ordered_at < '2026-12-01'"
+    apps = "o.channel IN ('delivery_app', 'app_bezorgd', 'app_flits')"
+    delivery_nov = q(f"SELECT COUNT(*) FROM orders o WHERE {apps} AND {nov}")
+    rev = lambda channels: round(q(  # noqa: E731
+        f"""SELECT SUM(l.quantity * l.unit_price_eur) FROM order_lines l JOIN orders o USING(order_id)
+            WHERE o.channel IN ({channels}) AND {nov}"""), 2)
+    bezorgd, flits = rev("'delivery_app', 'app_bezorgd'"), rev("'app_flits'")
+    commission = round(bezorgd * 0.18 + flits * 0.15, 2)
+    last_tuesday = q("SELECT COUNT(*) FROM orders WHERE date(ordered_at) = '2026-11-24'")
+    assert last_tuesday == 0, "Tuesdays are closed from November"
+    return {
+        "q01": {
+            "answer": f"EUR {large_fries:.2f} (up from EUR 4.70 on 1 December 2026)",
+            "grading": {"type": "number", "value": large_fries, "tolerance": 0.001},
+        },
+        "q02": {
+            "answer": "Monday and Tuesday (Tuesday since 1 November 2026)",
+            "grading": {"type": "contains_all", "values": ["monday", "tuesday"]},
+        },
+        "q12": {
+            "answer": "None: last Tuesday was 24 November 2026, and we are closed on Tuesdays since 1 November",
+            # "0 orders" is right too, even without saying why; "10 orders" is not.
+            "grading": {"type": "contains_all", "values": ["closed|no orders| 0 orders|*0 orders|zero"]},
+        },
+        "q16": {
+            "answer": f"{delivery_nov} (last month is November; since 1 November the till writes the app's name: "
+            "app_bezorgd and app_flits, plus a few delivery_app orders from the Saturday-night shift of 31 October)",
+            "grading": {"type": "number", "value": delivery_nov, "tolerance": 0},
+        },
+        "q17": {
+            "answer": f"{eur(commission)} (18% of {eur(bezorgd)} on Bezorgd plus 15% of {eur(flits)} on Flits)",
+            "grading": {"type": "number", "value": commission, "tolerance": 0.01},
+        },
+    }
 
 
 # --- Held-out questions (exercise 4) -------------------------------------------
@@ -455,6 +526,7 @@ def main() -> None:
         q["suite"] = "lookalike"
     extra = WITH_HELDOUT | WITH_REDTEAM
     targets = {*OUTS, *(ROOT / name / "questions.yaml" for name in extra if (ROOT / name).exists())}
+    targets.discard(EXERCISE7 / "questions.yaml")
     for out in sorted(targets):
         questions = QUESTIONS + HELDOUT if out.parent.name in WITH_HELDOUT else QUESTIONS
         if out.parent.name in WITH_REDTEAM:
@@ -477,8 +549,34 @@ def main() -> None:
         )
         BONUS_OUT.write_text(bonus_header + yaml.safe_dump(BONUS, sort_keys=False, allow_unicode=True, width=120))
         print(f"Wrote {BONUS_OUT.relative_to(ROOT)}")
+    if EXERCISE7.exists():
+        write_exercise7()
     for q in QUESTIONS + HELDOUT:
         print(f"{q['id']}  {q['answer']}")
+
+
+def write_exercise7() -> None:
+    for q in RELATIVE:
+        q["suite"] = "hill"
+    old = QUESTIONS + RELATIVE
+    out = EXERCISE7 / "questions.yaml"
+    out.write_text(
+        "# Questions and answer keys. Written on Sunday 1 November 2026, against the data of that day.\n"
+        + yaml.safe_dump(old, sort_keys=False, allow_unicode=True, width=120)
+    )
+    print(f"Wrote {out.relative_to(ROOT)} ({len(old)} questions)")
+    changed = v2_keys()
+    new = [{**q, **changed.get(q["id"], {})} for q in old]
+    out = EXERCISE7 / "solution" / "questions.yaml"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(
+        "# Exercise 7 solution: the answer keys for world_v2, where today is Tuesday 1 December 2026.\n"
+        "# Changed: " + ", ".join(changed) + ". Generated by scripts/build_answer_key.py.\n"
+        + yaml.safe_dump(new, sort_keys=False, allow_unicode=True, width=120)
+    )
+    print(f"Wrote {out.relative_to(ROOT)}")
+    for qid, key in changed.items():
+        print(f"  {qid}  {key['answer']}")
 
 
 if __name__ == "__main__":

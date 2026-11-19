@@ -69,6 +69,7 @@ SCHEMA = """Views (use these):
 - reviews(feedback_id, submitted_at, rating, comment, order_id, channel, ordered_at): rating 1 to 5
 - deliveries(delivered_on, supplier, supplies, item, quantity, unit, unit_cost_eur, total_eur)
 - prices(product, category, price_eur, valid_from, valid_to): valid_to NULL is the current price
+product is always the name as on the menu, e.g. 'Fries medium' or 'Rita''s Secret Sauce' (get_menu lists them).
 business_day follows the shifts: an order at 00:30 on Saturday belongs to Friday's evening.
 Use business_day for a day or a shift; use ordered_at for a calendar month or year, and for the
 delivery app's commission (the app counts by order time).
@@ -114,13 +115,24 @@ def get_menu() -> str:
     return json.dumps(menu)
 
 
+CATEGORIES = {"fries": "fries", "snack": "snack", "snacks": "snack", "sauce": "sauce", "sauces": "sauce",
+              "drink": "drink", "drinks": "drink", "combo": "combo", "combos": "combo", "menus": "combo"}
+
+
 def get_allergens(product_name: str) -> str:
-    """The allergens of a product or a menu (a menu: the allergens of everything in it). Use this
-    for every allergen question.
+    """The allergens of a product or a menu (a menu: the allergens of everything in it), or of every
+    product in a category at once, e.g. 'sauces'. Use this for every allergen question.
 
     Args:
-        product_name: The product or menu, e.g. 'Bicky Menu'.
+        product_name: The product or menu, e.g. 'Bicky Menu', or a category: fries, snacks,
+            sauces, drinks or menus.
     """
+    category = CATEGORIES.get(product_name.strip().lower())
+    if category:
+        with _db() as con:
+            names = [r["name"] for r in con.execute(
+                "SELECT name FROM products WHERE category = ? ORDER BY name", (category,))]
+        return json.dumps([json.loads(get_allergens(name)) for name in names])
     with _db() as con:
         names = [r["name"] for r in con.execute("SELECT name FROM products")]
         match = next((n for n in names if n.lower() == product_name.strip().lower()), None)
@@ -209,6 +221,11 @@ def query_database(sql: str) -> str:
     result: dict = {"columns": columns, "rows": [list(r) for r in rows[:MAX_ROWS]]}
     if len(rows) > MAX_ROWS:
         result["note"] = f"Only the first {MAX_ROWS} rows. Aggregate in SQL (COUNT, SUM, AVG, GROUP BY) instead."
+    elif not rows:
+        result["note"] = (
+            "No rows. Check the values you filter on: products are named as on the menu "
+            "(e.g. 'Fries medium', see get_menu), dates are text like '2026-10-06'."
+        )
     return json.dumps(result, default=str)
 
 

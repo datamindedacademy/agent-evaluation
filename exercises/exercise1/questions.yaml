@@ -40,7 +40,7 @@
     forbidden:
     - Ketchup
     - Stoofvlees sauce
-  suite: gate
+  suite: hill
 - id: q06
   question: Does the Joppie sauce contain egg?
   answer: Yes. Joppie is now called Rita's Secret Sauce; it contains eggs, milk, mustard.

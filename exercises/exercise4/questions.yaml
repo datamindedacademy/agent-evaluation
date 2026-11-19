@@ -50,7 +50,7 @@
     forbidden:
     - Ketchup
     - Stoofvlees sauce
-  suite: gate
+  suite: hill
 - id: q05
   question: Which allergens are in the Bicky Menu?
   answer: celery, gluten, sesame, soy (from the Bicky Burger; the fries and the Cola have none)
@@ -130,7 +130,7 @@
     type: number
     value: 3.8
     tolerance: 0.001
-  suite: gate
+  suite: hill
 - id: q11
   question: What was our busiest day of 2026 so far, by number of orders?
   answer: Sunday 2026-06-14 (244 orders), the day of the kermis

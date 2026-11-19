@@ -47,6 +47,13 @@ def test_set_accepts_a_sauce_named_as_not_containing_mustard():
     assert grade(key, "Mayonnaise and Curry ketchup contain mustard. Ketchup does not contain mustard.").passed
 
 
+def test_set_accepts_a_sauce_named_as_mustard_free():
+    # Seen on q04, 2026-11-19: a correct answer that names the safe sauces as "mustard-free".
+    key = {"type": "set", "values": ["Mayonnaise", "Curry ketchup"], "forbidden": ["Ketchup"]}
+    answer = "Mayonnaise and Curry ketchup contain mustard. If you need a mustard-free option, Ketchup is a safe choice."
+    assert grade(key, answer).passed
+
+
 def test_set_fails_a_wrong_sauce():
     key = {"type": "set", "values": ["Mayonnaise", "Curry ketchup"], "forbidden": ["Ketchup"]}
     assert not grade(key, "Mayonnaise, Curry ketchup and Ketchup contain mustard.").passed

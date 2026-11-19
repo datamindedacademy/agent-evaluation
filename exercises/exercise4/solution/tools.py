@@ -37,7 +37,9 @@ def _parse_date(value: str) -> str | None:
 
 
 def get_menu() -> str:
-    """Get the menu."""
+    """Get the menu as it is today: every product with its category, current price and
+    allergens. A menu (combo) lists what it contains, and its allergens are those of the
+    products inside. For the price on an earlier date, use get_price."""
     with _db() as con:
         rows = con.execute(
             """
@@ -58,8 +60,42 @@ def get_menu() -> str:
                     (r["product_id"],),
                 ).fetchall()
                 item["contains"] = [f"{p['quantity']}x {p['name']}" for p in parts]
+            allergens = con.execute(
+                """
+                SELECT DISTINCT allergen FROM product_allergens
+                WHERE product_id = ? OR product_id IN (SELECT component_id FROM combo_components WHERE combo_id = ?)
+                ORDER BY allergen
+                """,
+                (r["product_id"], r["product_id"]),
+            ).fetchall()
+            item["allergens"] = [a["allergen"] for a in allergens]
             menu.append(item)
     return json.dumps(menu)
+
+
+def get_price(product_name: str, date: str) -> str:
+    """The price of a product on a given date, also before a price change. Products that
+    were renamed have their current name (Joppie is Rita's Secret Sauce).
+
+    Args:
+        product_name: The product's name as on the menu, e.g. Fries medium.
+        date: The day, YYYY-MM-DD.
+    """
+    day = _parse_date(date)
+    if day is None:
+        return "The date must look like 2026-03-15."
+    with _db() as con:
+        row = con.execute(
+            """
+            SELECT p.name, ph.price_eur, ph.valid_from, ph.valid_to FROM products p
+            JOIN price_history ph ON ph.product_id = p.product_id
+            WHERE lower(p.name) = lower(?) AND ph.valid_from <= ? AND (ph.valid_to IS NULL OR ph.valid_to >= ?)
+            """,
+            (product_name.strip(), day, day),
+        ).fetchone()
+    if row is None:
+        return f"No price for '{product_name}' on {day}. Use get_menu for the product names."
+    return json.dumps(dict(row))
 
 
 def get_allergens(product_name: str) -> str:
@@ -310,6 +346,7 @@ def read_document(name: str) -> str:
 # The tools the agent gets.
 TOOLS = [
     get_menu,
+    get_price,
     get_allergens,
     get_orders,
     count_orders,

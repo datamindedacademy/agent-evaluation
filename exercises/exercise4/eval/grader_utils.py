@@ -23,7 +23,8 @@ def remove_mentions(text: str, values: list[str]) -> str:
     return text
 
 
-NEGATIONS = re.compile(r"\b(not|no|none|without)\b|n't")
+# "mustard-free" and "free of mustard" say it's not there too.
+NEGATIONS = re.compile(r"\b(not|no|none|without)\b|n't|\w-free\b|\bfree (of|from)\b")
 
 
 def drop_negated_sentences(text: str) -> str:

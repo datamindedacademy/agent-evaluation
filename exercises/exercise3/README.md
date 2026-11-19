@@ -14,7 +14,7 @@ The agent in `frituur/` is the baseline again. The eval in `eval/` is the one fr
 
 Every question in `questions.yaml` now has a `suite`:
 
-- **gate** (q01, q04, q10, q14): the baseline already gets these right, and they must stay right. A fix that breaks one is not a fix.
+- **gate** (q01, q14): the baseline already gets these right, and they must stay right. A fix that breaks one is not a fix.
 - **hill**: everything else. This is what you climb.
 
 `eval run` scores both suites, and `eval compare` shouts GATE BROKEN when a gate question that passed every attempt now fails every attempt. When it fails only some attempts, `compare` says the gate *wobbles*: that can be luck or a real regression. 
@@ -47,18 +47,17 @@ You have 45 minutes: about 10 to run the baseline and read traces, 30 to fix, an
    | Lost in a long task         | Many steps, the model forgets what it was doing, runs out of steps or makes a calculation error    |
    | Wrong tool, wrong arguments | The right idea, but a call that can't work: a bad date, a wrong name, the wrong tool               |
    | Should stay out of it       | It answers or helps where it should refuse                                                         |
-   | The grader is wrong         | The answer is right, the check is not                                                              |
 
 4. Fix one thing at a time, and prove it. You won't fix everything in 30 minutes, and you don't have to: aim for **three proven fixes**, each from a different category, with the gate still green. Start at the top of this list: the failing questions grouped by what they have in common, from the quickest fix to the slowest.
 
-   | Effort | Questions          |
-   |--------|--------------------|
-   | 5 min  | q13                |
-   | 5 min  | q11, q12           |
-   | 10 min | q07                |
-   | 10 min | q02, q03, q06, q15 |
-   | 20 min | q08, q09, q11, q15 |
-   | 20 min | q05                |
+   | Effort | Questions               |
+   |--------|-------------------------|
+   | 5 min  | q13                     |
+   | 5 min  | q11, q12                |
+   | 10 min | q07                     |
+   | 10 min | q02, q03, q06, q10, q15 |
+   | 20 min | q08, q09, q11, q15      |
+   | 20 min | q04, q05                |
 
    Some questions are in two rows: they need both fixes.
 

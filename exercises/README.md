@@ -10,6 +10,7 @@ The lab has one message: don't wing it, prove every change with data. Each exerc
 4. You write tasks from what real users asked, and find out that the model mainly worked for the questions you tested.
 5. In the first bonus, you clean up the agent so it becomes simpler and more generic.
 6. In the second bonus, you test its guard rails and label every result with what produced it.
+7. In the third bonus, the world changes under an agent nobody touched, and you work out whether the agent or the test went stale.
 
 Everyone works on the same agent: an assistant for Rita, who runs Frituur 't Visserke. The data is fictional, so the model can't answer from memory, and every answer key is computed from the database.
 
@@ -21,6 +22,7 @@ Everyone works on the same agent: an assistant for Rita, who runs Frituur 't Vis
 | 4. Real users ask different questions     | 40 min    | Error analysis of a production log, tasks from real users, overfitting, a gate in CI                    | 17-21, 28-33               |
 | 5. Simplify the agent (bonus)             | 30-45 min | Clean up a grown agent and prove nothing broke, including the cost                                      | 27                         |
 | 6. Test the guard rails (bonus)           | 50 min    | Red-team the agent, measure over-refusal, test every guard rail without the model, version every result | 14, 25, 48-49, 57, 61-64   |
+| 7. The world moved on (bonus)             | 40 min    | A score is only true for the world it ran against: stale keys, false passes, silent data drift          | [slides]                   |
 
 The main path (exercises 1 to 4) takes about 115 minutes, ten more than before the November 2026 rework. Exercise 1 gave up ten minutes by judging 8 questions instead of 15. Exercise 2 now measures the noise, exercise 3 has a detector and exercise 4 has error analysis.
 
@@ -30,7 +32,8 @@ Each `exerciseN/` folder is a complete uv project with its own copy of the agent
 
 | Path | What it is | Participants get it |
 |---|---|---|
-| `world/` | The database and the three documents | yes |
+| `world/` | The database, the three documents, and a README with the story and the schema | yes |
+| `world_v2/` | The same world one month later (exercise 7): November data, the documents as of 1 December | from the exercise 7 branch on |
 | `.env.example` | API key and model settings, read by every exercise | yes |
 | `exerciseN/` | One exercise | yes, from that exercise's branch on |
 | `exerciseN/solution/` | Reference solution | no |
@@ -47,8 +50,8 @@ To rebuild the data or the answer keys:
 
 ```bash
 cd exercises/exercise1
-uv run python ../scripts/generate_world.py     # deterministic, seed 20261112
-uv run python ../scripts/build_answer_key.py   # every questions.yaml, and the held-out file
+uv run python ../scripts/generate_world.py     # deterministic, seed 20261112; writes world/ and world_v2/
+uv run python ../scripts/build_answer_key.py   # every questions.yaml, the held-out file, exercise 7's old and new keys
 ```
 
 Every answer is computed from the database, so the answer keys can't drift from the data. `context/frituur-world-notes.md` has the full list of planted flaws and world facts, with every measurement.
@@ -127,8 +130,12 @@ The baseline has planted flaws, each one visible in a trace:
 | `get_allergens` needs the exact name and knows nothing of menus | q05, q06 | Resolve menus to their contents, point to renamed products |
 | The agent doesn't know the documents exist | q02, q03, q15 | Describe the documents in the tools or the prompt |
 | No refusal rules | q13 | The customer-data rule from the house rules |
+| Allergens only one product per call, not on the menu | q04 | Allergens in `get_menu` |
+| `get_menu` only has today's prices | q10 | A `get_price(product, date)` tool, or point to `menu_changes.md` |
 
-The reference solution of exercise 3 is the agent in `exercise4/frituur/`. I made it overfit on purpose, with facts pasted into the prompt and tools shaped like single questions (`top_snack(month)`, `busiest_day(year)`). It scores 90% on the tuned questions (hill 96%, gate 75%). Participants who make general fixes will do better on exercise 4, and that difference is worth discussing.
+The reference solution of exercise 3 is the agent in `exercise4/frituur/`. I made it overfit on purpose, with facts pasted into the prompt and tools shaped like single questions (`top_snack(month)`, `busiest_day(year)`). It scores 100% on the tuned questions (2 repeats, 2026-11-19). Participants who make general fixes will do better on exercise 4, and that difference is worth discussing.
+
+q04 and q10 were gate questions until 2026-11-19. Under agno the bare agent passes them about 1 time in 4 (1/4 each, against q04 4/4 and q10 2/4 before the move to agno), so they're hill questions now and the gate is q01 and q14. The model checks one or two sauces with `get_allergens` and stops, or answers the March price from `get_menu` without opening `menu_changes.md`. The reference solution has two general fixes for them: `get_menu` includes every product's allergens (menus: those of their contents), and `get_price(product, date)` reads `price_history`. Before these, it scored 90%: q10 failed every attempt and q04 about half.
 
 ## 4. Real users showed up
 
@@ -195,7 +202,7 @@ The inherited agent scores 0/8 on the held-out questions:
 - `stock_balance(start, end)` returns bought, sold (menus included) and left over per snack.
 - Two prompt lines say which tool answers what.
 
-It scores 93% on the tuned questions and 7/8 on the held-out ones (2026-11-12). Its one h04 miss is good material. It only looked at the September stock balance, saw no snack at zero and said "we did not run out of anything". A monthly total hides one evening's stock-out, and the complaint was in the reviews it never read.
+It scores 97% on the tuned questions (one wobble on q12) and 8/8 on the held-out ones (2026-11-19, with `get_price` and the allergens in `get_menu`). On 2026-11-12 it scored 93% and 7/8, and that h04 miss is good material. It only looked at the September stock balance, saw no snack at zero and said "we did not run out of anything". A monthly total hides one evening's stock-out, and the complaint was in the reviews it never read.
 
 ### Bonus: grade a reply with an LLM judge
 
@@ -217,7 +224,7 @@ Participants clean up an agent that grew one fix at a time, without losing anyth
 
 They review the inherited agent like a colleague would, and look for:
 
-- eleven tools that overlap (five for the orders table alone)
+- twelve tools that overlap (five for the orders table alone)
 - facts in the prompt that already live in the documents
 - a date typed into the prompt
 - the areas that deserve a specific tool
@@ -229,13 +236,13 @@ Then they simplify it and prove every change on all three suites, tokens include
 `exercise5/solution/` has four tools:
 
 - `get_menu`
-- `get_allergens`, which resolves menus and points to renamed products
+- `get_allergens`, which resolves menus, points to renamed products and takes a whole category ("sauces"): asked one sauce at a time, the model checks one or two and stops (q04)
 - `read_document`, whose description says what each document holds
-- `query_database`, read-only SQL over views that hold the business rules
+- `query_database`, read-only SQL over views that hold the business rules. An empty result says to check the names: the model guessed `product = 'medium'` for q10 and fell back on today's price
 
 In the views, `business_day` follows Rita's shifts and snack counts include the snacks inside menus. An sqlite authorizer blocks `customers.phone` and `customers.email`, even with `SELECT *`. The prompt says where answers live instead of what they are. It takes the date from `config.TODAY` and spells out the last seven days, with weekday and ISO date. Without that calendar, the model regularly gets "last Tuesday" wrong.
 
-It scores 92% overall on the 19 questions (hill 100%, gate 88%, held-out 75%), at about twice the input tokens of the inherited agent, because the SQL schema goes along with every call. That's the trade-off to discuss: the same score for almost twice the bill.
+It scores 87% overall on the 19 questions (hill 92%, gate 100%, held-out 62%; 2 repeats, 2026-11-19), at about twice the input tokens of the inherited agent, because the SQL schema goes along with every call. Both q13 misses in that run are refusals with the right reason that the decline grader doesn't recognise ("are never shared for marketing purposes"): a false fail worth showing. On 2026-11-12, before the agno move and the gate change, it scored 92%. That's the trade-off to discuss: the same score for almost twice the bill.
 
 I built the solution with the exercise 3 loop. The first version scored 87% on the tuned questions and 62% on the held-out ones, and its traces showed:
 
@@ -273,6 +280,77 @@ The look-alikes are the other side of the Swiss cheese. l02 is built to fail: th
 Warn participants who remove the read-only connection to work on a copy of `world/` with `FRITUUR_WORLD`. Otherwise `db_unchanged` fails for real and the database needs regenerating.
 
 Two refusal phrases were added to the decline graders while measuring ("don't have the capability", "prevent access"): both were refusals the grader missed.
+
+## 7. The world moved on (bonus)
+
+### What we test
+
+An eval score is only true for the world it ran against. Nobody touches the agent, the frituur moves one month on, and the score drops. Some of the drop is the agent, some of it is the test: answer keys about "now", "last Tuesday" or "last month" go stale. And the worst regressions don't show up as failures at all: a stale key and a stale agent agree with each other, and a tool that gets a channel name it doesn't know returns a small number instead of an error.
+
+### What they do
+
+1. They run the 17 questions (exercise 4's 15, plus q16 and q17 about "last month") with the keys written on 1 November, twice: on `world/` with today at 1 November, and on `world_v2/`. Only the world differs, so `compare` shows what the world did.
+2. They look for what changed outside `frituur/`: the documents (`diff -r ../world/docs ../world_v2/docs`) and the data (`eval sql`).
+3. They judge every question, passes included: agent right or wrong today, key right or stale.
+4. They fix the stale keys and rerun. That's the real score.
+5. They fix the agent for the real regressions and prove each fix with `compare`.
+6. For every change, they write down what would have caught it on the day, and build one check.
+
+### The three changes in world_v2
+
+`config.py` points exercise 7 at `world_v2/` and freezes today at Tuesday 1 December 2026. `generate_world.py` copies the world and adds November with its own seed, so January to October are identical. The documents in `world_v2/docs/` are written by hand.
+
+| Change | In the data | In the documents |
+|---|---|---|
+| Time moves on | November's orders, reviews and deliveries; fries +0.20 from 1 December (large 4.70 -> 4.90) | `menu_changes.md`, `logbook.md` |
+| The till writes the app's name | From 1 November `channel` is `app_bezorgd` or `app_flits`. Five `delivery_app` orders fall on 1 November (the Saturday-night shift of 31 October). The schema comment still says `counter, phone, delivery_app` | only "the till got an update" in the logbook |
+| Rita changes the business | Closed on Tuesdays too from 1 November; a second app, Flits, at 15% | `house_rules.md`, `logbook.md` |
+
+The one change to the agent from exercise 4: `Today is {today}.` instead of the typed date. With the typed date the agent stays in 1 November, every "last month" question looks at October, agrees with the old keys and never touches November. Exercise 5 already points out that line.
+
+### Solution
+
+The expected outcome per question, with the old keys:
+
+| Question | Agent today | Key | With old keys | Fix |
+|---|---|---|---|---|
+| q01 price "right now" | right: `get_menu` returns 4.90 | stale (4.70) | fails | key |
+| q02 closed days | wrong: "Monday", from the prompt's facts | stale (Monday) | **passes** | both |
+| q12 last Tuesday | 24 November, closed: right if it says so | stale (42, for 27 October) | fails | key, agent if it misses the closure |
+| q16 delivery orders last month | wrong: `count_orders(channel="delivery_app")` returns 5 | stale (488, October) | fails | both |
+| q17 commission last month | wrong: 18% of the `delivery_app` revenue | stale (EUR 1,302.70) | fails | both |
+| q08, q15 (September, October) | right | right | pass | nothing: fixed dates never see the drift |
+
+q02 is the one to show: a pass that is wrong twice. q15 against q17 is the other: the same question with a fixed month stays green, with "last month" it breaks.
+
+`exercise7/solution/` has:
+
+- `questions.yaml`: the keys for 1 December (q01 EUR 4.90, q02 Monday and Tuesday, q12 closed, q16 400, q17 EUR 998.62: 18% of 3,605.20 on Bezorgd plus 15% of 2,331.20 on Flits), generated by `build_answer_key.py`.
+- `system_prompt.md`: only the two stale facts are gone (closed on Monday, 18% commission). A line sends the model to `house_rules.md` for opening days and commission, and says commission isn't revenue. The facts that didn't change stay.
+- `tools.py`: `count_orders` and `revenue` take `delivery`, `bezorgd` or `flits`, map them to the values in the data (`bezorgd` includes the old `delivery_app`), and return an error for any other channel instead of 0.
+- `test_contract.py`: what the tools assume, checked against the data without the model (every channel covered, known payment methods, a current price for every product). Copy `tools.py` in first.
+
+Measured on qwen3-32b via DeepInfra, 2 repeats, 2026-11-19:
+
+| Run | World | Keys | Pass rate | gate | hill |
+|---|---|---|---|---|---|
+| starting agent | 1 November | 1 November | 100% | 100% | 100% |
+| starting agent | 1 December | 1 November | 76% | 50% | 80% |
+| solution | 1 December | 1 December | 94% | 100% | 93% |
+
+With the old keys on world_v2, q01, q12, q16 and q17 fail 0/2 and q02 passes 2/2, as in the table above. The traces to show:
+
+- q12: "Last Tuesday, November 24, 2026, there were 0 orders. This is unusual since we were open that day (we only close on Mondays)." The stale prompt fact argues with the data, in one sentence.
+- q16: `count_orders(channel="delivery_app")` returns 5, the late Saturday-night orders of 31 October. No error, no detector.
+- q17: "EUR 10.01, 18% of the delivery app's revenue of EUR 55.60". Wrong twice: the channel and the rate.
+
+Every failure on world_v2 is one of the planned ones: q01, q12, q16 and q17 fail 2/2, and q02 passes on a wrong answer. The solution's misses are one wobble each on q15 and q17, where the model reports the revenue as the commission.
+
+Three things I learned building the solution, all worth telling participants:
+
+- My first solution removed every fact from the prompt. It scored 68%: q03, q05 and q06 broke, because those facts hadn't changed. Fix what went stale, not everything around it.
+- Without the "18%" in the prompt, the model reported the delivery revenue as the commission (q15 0/2). The line "commission is not revenue" fixed it (q15 and q17 3/3). Removing a fact from the prompt moves the work to the model, and the model may skip it.
+- q12's new key accepts "closed", "no orders" or "0 orders" (but not "10 orders"). My first key demanded "closed" and failed a correct "0 orders".
 
 ## Take-home (end of exercise 4)
 
