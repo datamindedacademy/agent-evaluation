@@ -4,10 +4,29 @@
   "features": {
     "ghcr.io/va-h/devcontainers-features/uv:1": {}
   },
-  "postCreateCommand": "uv sync",
+  // Codespaces asks for these when the codespace is created. The exercises read LLM_API_KEY
+  // from the environment first, so with this secret set nobody has to edit .env.
+  "secrets": {
+    "LLM_API_KEY": {
+      "description": "OpenRouter API key, used by the frituur agent and by opencode."
+    }
+  },
+  // The opencode installer only adds itself to ~/.bashrc; this puts it on the PATH of every shell.
+  "remoteEnv": { "PATH": "${containerEnv:PATH}:/home/vscode/.opencode/bin" },
+  "forwardPorts": [6006],
+  "portsAttributes": { "6006": { "label": "Phoenix", "onAutoForward": "notify" } },
+  // Install every exercise, create exercises/.env from the example if it isn't there yet,
+  // and install opencode, the coding assistant (configured in opencode.json at the repo root).
+  "postCreateCommand": "uv sync && for d in exercises/exercise*/; do uv sync --directory \"$d\"; done && cp -n exercises/.env.example exercises/.env && curl -fsSL https://opencode.ai/v2/install | bash",
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "ms-toolsai.jupyter", "charliermarsh.ruff"]
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "redhat.vscode-yaml",
+        "qwtel.sqlite-viewer",
+        "sst-dev.opencode"
+      ]
     }
   }
 }

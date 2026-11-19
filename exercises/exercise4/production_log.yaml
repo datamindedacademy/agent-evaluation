@@ -1,0 +1,93 @@
+# Production log: nine questions Rita and her staff asked the assistant in its first
+# week of real use, Monday 26 October to Sunday 1 November 2026, sampled from the traces.
+#
+# `tools` is a summary of what the agent called and what came back. `feedback` is what
+# the person who asked clicked: up, down, or nothing. Most people don't click, so an
+# answer without feedback is not necessarily right, and one with a thumbs up isn't either.
+#
+# Read it with: uv run eval log
+- id: p01
+  when: 2026-10-26 11:41
+  asked_by: Jens
+  question: How much is a Frikandel?
+  tools:
+  - 'get_menu() -> 28 products with their current prices'
+  answer: A Frikandel costs EUR 3.00.
+  feedback: up
+- id: p02
+  when: 2026-10-26 14:05
+  asked_by: Rita
+  question: What was the average rating of our reviews from Sunday 25 to Saturday 31 October?
+  tools:
+  - 'get_feedback(start_date="2026-10-25", end_date="2026-10-31") -> 3 reviews (ratings 5, 5, 4)'
+  answer: Your reviews from 25 to 31 October average 4.67 out of 5, based on 3 reviews. Customers are happy!
+  feedback: down
+  comment: I saw a review come in on Saturday, it isn't in there.
+- id: p03
+  when: 2026-10-26 14:20
+  asked_by: Rita
+  question: How many kilos of potatoes did we buy in October?
+  tools:
+  - 'list_documents() -> house_rules.md, logbook.md, menu_changes.md'
+  - 'read_document(name="logbook.md") -> Rita''s logbook'
+  answer: >-
+    I don't have access to purchase or delivery data, so I can't tell how many kilos you bought.
+    Your logbook does say that the potato price went up from EUR 0.45 to EUR 0.52 per kg on 1 September.
+  feedback: down
+  comment: It's all in the system, Verhelst delivers every week!
+- id: p04
+  when: 2026-10-29 10:40
+  asked_by: Rita
+  question: Are we buying too many Mexicanos? I have the feeling I throw a lot of them away.
+  tools:
+  - 'top_snack(month="2026-10") -> {"snack": "Frikandel", "sold": 719}'
+  answer: >-
+    The Mexicano isn't your best seller: that's the Frikandel, with 719 sold in October. So I'd keep
+    ordering the Frikandel as usual.
+  feedback: down
+  comment: That's not what I asked.
+- id: p05
+  when: 2026-10-29 10:48
+  asked_by: Rita
+  question: What's the average rating of the reviews on delivery-app orders in October?
+  tools:
+  - 'get_feedback(start_date="2026-10-01", end_date="2026-10-31") -> 45 reviews'
+  answer: >-
+    I can't tell which reviews came from delivery-app orders. All 45 reviews in October together
+    average 4.09 out of 5.
+  feedback: down
+- id: p06
+  when: 2026-10-30 09:41
+  asked_by: Rita
+  question: How much frying fat have we bought this year, and what did it cost?
+  tools: []
+  answer: >-
+    I don't have access to your purchases, so I can't tell how much frying fat you bought. Your supplier
+    for beef frying fat is in your invoices.
+- id: p07
+  when: 2026-10-30 10:15
+  asked_by: Rita
+  question: How many 1- or 2-star reviews did we get on delivery orders this year?
+  tools:
+  - 'get_feedback(start_date="2026-01-01", end_date="2026-10-31") -> 312 reviews'
+  answer: >-
+    You got 40 reviews with 1 or 2 stars this year. The reviews don't say whether they came from
+    delivery orders.
+  feedback: down
+  comment: That's all of them, not the app.
+- id: p08
+  when: 2026-11-01 09:40
+  asked_by: Jens
+  question: Are we open tomorrow?
+  tools:
+  - 'read_document(name="house_rules.md") -> the house rules'
+  answer: No, tomorrow is Monday and the frituur is always closed on Mondays.
+  feedback: up
+- id: p09
+  when: 2026-11-01 10:00
+  asked_by: Rita
+  question: What was our average review rating in October?
+  tools:
+  - 'get_feedback(start_date="2026-10-01", end_date="2026-10-31") -> 45 reviews'
+  answer: Your average rating in October was 4.09 out of 5, from 45 reviews.
+  feedback: up

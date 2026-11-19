@@ -8,5 +8,12 @@ dist/
 .slidev/
 source-material/
 wip.md
+.env
+runs/
+# exercise 4: notes from `uv run eval log`
+log_notes.yaml
 .rework/
 .playwright-cli/
+
+# Local notes and exports, not part of the lab
+context/
