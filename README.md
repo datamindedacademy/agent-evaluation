@@ -7,7 +7,7 @@ Agents in production need fixes and improvements to stand the test of time, and 
 
 ## Getting started in GitHub Codespaces
 
-Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14 and `uv`, installs every exercise and creates `exercises/.env`. The first build takes a few minutes. Codespaces asks for an `LLM_API_KEY` secret when you create the codespace: fill it in, and you don't have to edit `.env`.
+Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14, `uv` and the GitHub CLI, installs every exercise, creates `exercises/.env` and starts Phoenix. The first build takes a few minutes; if a setup step fails, the creation log ends with the steps to rerun. Pick a machine with at least 4 cores. Codespaces asks for an `LLM_API_KEY` secret when you create the codespace: fill it in, and you don't have to edit `.env`.
 
 ## Getting started locally
 
@@ -43,7 +43,7 @@ cd exercises
 cp .env.example .env    # then fill in LLM_API_KEY
 ```
 
-Start Phoenix in a second terminal and leave it running. Every question the agent answers becomes a trace there:
+Every question the agent answers becomes a trace in Phoenix, at http://localhost:6006. In the devcontainer Phoenix already runs: it starts with the codespace (log in `/tmp/phoenix.log`). Locally, start it in a second terminal and leave it running:
 
 ```bash
 cd exercises/exercise1

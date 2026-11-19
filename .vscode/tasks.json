@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Opens opencode next to the editor when the folder opens, like pressing Ctrl+Esc.
+      // Resolving ${command:opencode.openTerminal} runs the opencode extension's command;
+      // the echo itself does nothing. Runs on its own because the devcontainer sets
+      // task.allowAutomaticTasks to "on"; elsewhere VS Code asks once.
+      "label": "Open opencode",
+      "type": "shell",
+      "command": "echo ${command:opencode.openTerminal}",
+      "presentation": { "reveal": "never", "close": true },
+      "runOptions": { "runOn": "folderOpen" },
+      "problemMatcher": []
+    }
+  ]
+}
