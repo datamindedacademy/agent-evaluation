@@ -23,9 +23,9 @@
   // Install every exercise, create exercises/.env from the example if it isn't there yet,
   // and install opencode (configured in opencode.json at the repo root).
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  // Phoenix and opencode start from .vscode/tasks.json when the folder opens, each in its own
-  // terminal. (Phoenix started in the background from postStartCommand: Codespaces kills it.)
-  // Open VS Code only once setup is done, so opencode (opened by .vscode/tasks.json) is installed.
+  // Phoenix starts from .vscode/tasks.json when the folder opens, in its own terminal.
+  // (Started in the background from postStartCommand, Codespaces kills it.)
+  // Open VS Code only once setup is done, so the tasks in .vscode/tasks.json find everything installed.
   "waitFor": "postCreateCommand",
   "customizations": {
     "vscode": {

@@ -9,7 +9,7 @@ Agents in production need fixes and improvements to stand the test of time, and 
 
 Click the badge above, or **Code → Codespaces → Create codespace on main** on the repository page. The devcontainer builds Python 3.14, `uv` and the GitHub CLI, installs every exercise, creates `exercises/.env` and starts Phoenix. The first build takes a few minutes; if a setup step fails, the creation log ends with the steps to rerun. Pick a machine with at least 4 cores. Codespaces asks for an `LLM_API_KEY` secret when you create the codespace: fill it in, and you don't have to edit `.env`.
 
-When the codespace opens, VS Code asks whether to allow automatic tasks in this folder: choose **Allow**. That starts Phoenix in a terminal named Phoenix, a terminal at the bottom, and [opencode](#a-coding-assistant) on the right.
+When the codespace opens, VS Code asks whether to allow automatic tasks in this folder: choose **Allow**. That starts Phoenix in a terminal named Phoenix and opens a terminal at the bottom. Press **Ctrl+Esc** to open [opencode](#a-coding-assistant) next to the editor.
 
 ## Getting started locally
 
@@ -23,7 +23,7 @@ Run anything through `uv run`.
 
 ## A coding assistant
 
-The devcontainer installs [opencode](https://opencode.ai), a coding assistant for the terminal. `opencode.json` at the root of the repository points it at OpenRouter with `qwen/qwen4-max`, and it uses the same `LLM_API_KEY` as the exercises. It reads the key from the environment, not from `exercises/.env`: with the Codespaces secret set that works out of the box, otherwise `export LLM_API_KEY=...` first. Start it from the folder you work in:
+The devcontainer installs [opencode](https://opencode.ai), a coding assistant for the terminal. `opencode.json` at the root of the repository points it at OpenRouter with `qwen/qwen4-max`, and it uses the same `LLM_API_KEY` as the exercises. It reads the key from the environment, not from `exercises/.env`: with the Codespaces secret set that works out of the box, otherwise `export LLM_API_KEY=...` first. In VS Code, press **Ctrl+Esc** (**Cmd+Esc** on a Mac) to open it next to the editor. Or start it in a terminal, from the folder you work in:
 
 ```bash
 cd exercises/exercise3

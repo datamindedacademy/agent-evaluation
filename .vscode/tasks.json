@@ -3,27 +3,18 @@
   // These run when the folder opens, once you allow automatic tasks: VS Code asks the first
   // time. A repository can't allow them for you; task.allowAutomaticTasks only counts in
   // your own user settings.
+  //
+  // opencode doesn't start from here: its extension's command does nothing when a task calls
+  // it. Press Ctrl+Esc to open it next to the editor.
   "tasks": [
     {
-      // Opens a normal terminal at the bottom and opencode on the right, like Ctrl+Shift+Esc.
-      // Resolving each ${command:...} runs that command; the echo itself does nothing.
-      // Not opencode.openTerminal (Ctrl+Esc): if a terminal named "opencode" is left over, it
-      // only shows that one, even when opencode no longer runs in it.
-      // It waits for "Wait for extensions" first: at folder open the opencode extension
-      // isn't loaded yet, and its command doesn't exist.
-      "label": "Open terminal and opencode",
+      // Opens a normal terminal at the bottom. Resolving ${command:...} runs that command;
+      // the echo itself does nothing.
+      "label": "Terminal",
       "type": "shell",
-      "command": "echo ${command:workbench.action.terminal.new} ${command:opencode.openNewTerminal}",
-      "dependsOn": "Wait for extensions",
+      "command": "echo ${command:workbench.action.terminal.new}",
       "presentation": { "reveal": "never", "close": true },
       "runOptions": { "runOn": "folderOpen" },
-      "problemMatcher": []
-    },
-    {
-      "label": "Wait for extensions",
-      "type": "shell",
-      "command": "sleep 8",
-      "presentation": { "reveal": "never", "close": true },
       "problemMatcher": []
     },
     {
