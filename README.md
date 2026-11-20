@@ -73,16 +73,17 @@ Each exercise folder is a complete project. Run its commands from inside that fo
 
 ## Working on the slides
 
-Slides use [Slidev](https://sli.dev) with the local Dataminded theme in `theme/`. The `.claude/skills/academy-slides/` skill holds the outline-to-slides workflow for Claude Code.
+Slides use [Slidev](https://sli.dev) with the local Dataminded theme in `slides/theme/`. Everything for the deck lives in `slides/`. The `.claude/skills/academy-slides/` skill holds the outline-to-slides workflow for Claude Code.
 
 ```bash
+cd slides
 npm install
 npm run dev     # hot reload, press "p" for presenter mode
 npm run pdf     # export agent-evaluation.pdf
 npm run pptx    # export to PowerPoint
 ```
 
-The outline is the source of truth: change `outline.md` first, then ask Claude Code to update the slides from the outline. Never edit `slides.md` on its own.
+The outline is the source of truth: change `slides/outline.md` first, then ask Claude Code to update the slides from the outline. Never edit `slides/slides.md` on its own.
 
 ## License
 

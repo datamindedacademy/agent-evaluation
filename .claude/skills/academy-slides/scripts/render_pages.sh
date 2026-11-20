@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Render the pages/NN-*.md files for outline slides FIRST..LAST to PNGs, one per click state.
 # Works while other pages are still missing, so section agents can render in parallel.
-# Usage (from the repo root): render_pages.sh FIRST LAST OUTDIR
+# Usage (from slides/): render_pages.sh FIRST LAST OUTDIR
 set -euo pipefail
 first=$1 last=$2 out=$3
 deck=".render-$first-$last.md"

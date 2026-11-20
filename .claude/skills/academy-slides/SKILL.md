@@ -5,7 +5,7 @@ description: Generate or update a Slidev deck for an AI Academy module from its 
 
 # AI Academy slides with Slidev
 
-This repo holds one module: `outline.md` (source of truth), `meta.md` and the generated `slides.md`, all in the repo root.
+This repo holds one module: `outline.md` (source of truth), `meta.md` and the generated `slides.md`, all in `slides/`.
 
 ## The process (always, in this order)
 
@@ -13,7 +13,7 @@ This repo holds one module: `outline.md` (source of truth), `meta.md` and the ge
 
 1. **Change the outline first.** Every content change, new slide, removed slide, split, reorder or TODO resolution is written into `outline.md` before anything else. That includes changes the user asks for directly on a slide ("make the title shorter", "add a screenshot"): put them in the outline, then convert.
 2. **Convert the outline into `slides.md`.** One `## N.` in the outline is exactly one slide in the deck, in the same order, with `outline: N` in its frontmatter. Never add, drop, merge or split slides in the deck on your own: if a slide needs splitting, split it in the outline first and renumber.
-3. **Check sync:** `python3 -I .claude/skills/academy-slides/scripts/check_sync.py .` must print `In sync`.
+3. **Check sync:** `python3 -I .claude/skills/academy-slides/scripts/check_sync.py slides` must print `In sync`.
 4. **Render and review** (see Review loop below).
 
 Pure styling fixes that change no content (image size, spacing, font size) can go straight into `slides.md` or the theme. If in doubt, it is content.
@@ -102,7 +102,7 @@ Their colours come from `theme/styles/dm-components.css`: `--dm-premium`, `--dm-
 
 **Fitting content**: the canvas is 980px wide at 16:9. A two-line title plus three cards of ~45 words each fits. If content runs into the source line, shorten text before shrinking fonts.
 
-## Commands (run from the repo root)
+## Commands (run from `slides/`)
 
 ```bash
 npm run dev     # dev server with hot reload and presenter mode
@@ -113,8 +113,8 @@ npm run pptx    # export to PowerPoint (slides become images)
 
 ## Review loop (always do this after converting)
 
-1. Sync check: `python3 -I .claude/skills/academy-slides/scripts/check_sync.py .`.
-2. Export PNGs to the scratchpad: `npx slidev export slides.md --format png --output <scratch>/png --timeout 60000 > <scratch>/export.log 2>&1`. Add `--with-clicks` for slides with `v-click` and `--range 4-8` to limit to changed slides. Never print the export log; check it with `grep -c "Vue warn" <scratch>/export.log` (expect 0).
+1. Sync check: `python3 -I .claude/skills/academy-slides/scripts/check_sync.py slides`.
+2. Export PNGs to the scratchpad (from `slides/`): `npx slidev export slides.md --format png --output <scratch>/png --timeout 60000 > <scratch>/export.log 2>&1`. Add `--with-clicks` for slides with `v-click` and `--range 4-8` to limit to changed slides. Never print the export log; check it with `grep -c "Vue warn" <scratch>/export.log` (expect 0).
 3. Build contact sheets of 8 slides: `python3 -I .claude/skills/academy-slides/scripts/contact_sheet.py <scratch>/png 1 8 <scratch>/sheet_1.png` (numbered `N.png` files; for `--with-clicks` output, build the sheet from the `NNN-MM.png` names), and read them.
 4. Check for overflow into the source line, overlapping text, empty areas and broken images or icons. Then read only the titles in order: they tell the story on their own.
 
