@@ -17,16 +17,16 @@ deck = (module / "slides.md").read_text()
 # Outline: number and title per slide
 expected = []
 for block in re.split(r"^## ", outline, flags=re.M)[1:]:
-    m = re.match(r"(\d+)\.", block)
+    m = re.match(r"(\d+[a-z]?)\.", block)  # ids may skip numbers or carry a letter (27b)
     if not m:
         continue
     title = re.search(r"^- \*\*Title\*\*: (.+)$", block, flags=re.M)
     kind = re.search(r"^- \*\*Type\*\*: (.+)$", block, flags=re.M)
     first_line = block.splitlines()[0]
-    name = title.group(1).strip() if title else re.sub(r"^\d+\.\s*|\s*`\[added\]`", "", first_line).strip()
+    name = title.group(1).strip() if title else re.sub(r"^\d+[a-z]?\.\s*|\s*`\[added\]`", "", first_line).strip()
     if name.lower() == "none":  # slide deliberately has no title
         name = ""
-    expected.append((int(m.group(1)), name, kind.group(1).strip() if kind else ""))
+    expected.append((m.group(1), name, kind.group(1).strip() if kind else ""))
 
 # Deck: split on frontmatter blocks, read outline number and first H1
 actual = []
@@ -41,18 +41,18 @@ for fm, body in zip(parts[1::2], parts[2::2]):
         page = module / src.group(1).strip()
         if not page.exists():
             missing.append(src.group(1).strip())
-            num = re.search(r"^outline: (\d+)$", fm, flags=re.M)
-            actual.append((int(num.group(1)) if num else None, None))  # None: no title to check
+            num = re.search(r"^outline: (\d+[a-z]?)$", fm, flags=re.M)
+            actual.append((num.group(1) if num else None, None))  # None: no title to check
             continue
         sub = re.split(r"^---\n(.*?)\n---\n", page.read_text(), maxsplit=1, flags=re.M | re.S)
         fm, body = fm + "\n" + (sub[1] if len(sub) > 1 else ""), sub[-1]
-    num = re.search(r"^outline: (\d+)$", fm, flags=re.M)
+    num = re.search(r"^outline: (\d+[a-z]?)$", fm, flags=re.M)
     h1 = re.search(r"^# (.+)$", body, flags=re.M)
-    actual.append((int(num.group(1)) if num else None, re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else ""))
+    actual.append((num.group(1) if num else None, re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else ""))
 
 errors = [f"Missing page: {p}" for p in missing]
-if [n for n, _, _ in expected] != list(range(1, len(expected) + 1)):
-    errors.append(f"Outline numbering is not 1..{len(expected)}: {[n for n, _, _ in expected]}")
+if len({n for n, _, _ in expected}) != len(expected):
+    errors.append(f"Outline has duplicate slide numbers: {[n for n, _, _ in expected]}")
 if len(actual) != len(expected):
     errors.append(f"Outline has {len(expected)} slides, slides.md has {len(actual)}")
 for i, (num, h1) in enumerate(actual):

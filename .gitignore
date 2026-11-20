@@ -17,3 +17,5 @@ log_notes.yaml
 
 # Local notes and exports, not part of the lab
 context/
+PRODUCT.md
+.impeccable/
