@@ -2,7 +2,6 @@
 layout: default
 outline: 22
 tag: 'Grading'
-loop: broken
 clicks: 3
 ---
 

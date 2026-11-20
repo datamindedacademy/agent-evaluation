@@ -69,3 +69,17 @@
   font-family: 'DM Sans', Arial, sans-serif; font-weight: 700; font-size: 0.55rem; letter-spacing: 0.08em;
   color: var(--dm-muted); background: var(--dm-gray); border-radius: 999px; padding: 0.2rem 0.6rem;
 }
+
+/* Lab slides: one large question or answer, a violet question for the room, a task line, a muted folder line. */
+.lab-q { margin-top: 2.4rem; font-size: 1.9rem; line-height: 1.35; font-weight: 500; color: var(--dm-navy); max-width: 46rem; }
+.lab-key { margin-top: 1rem; font-size: 1.2rem; color: var(--dm-muted); }
+.lab-ask { margin-top: 2.4rem; font-size: 1.9rem; font-weight: 700; color: var(--dm-purple); }
+.lab-task { margin-top: 1.8rem; font-size: 1.3rem; line-height: 1.5; color: var(--dm-navy); max-width: 46rem; }
+.lab-meta { margin-top: 2rem; font-size: 1rem; color: var(--dm-muted); }
+.lab-hints { list-style: none; padding: 0; margin-top: 2.4rem; font-size: 1.4rem; line-height: 1.5; }
+.lab-hints li { margin: 0 0 1.8rem; }
+.lab-hints b { display: block; font-weight: 600; color: var(--dm-purple); }
+.lab-chat .dm-msg .dm-msg-bubble { font-size: 0.95rem; }
+.lab-chat .dm-msg .dm-msg-name { font-size: 0.72rem; }
+.lab-chat-sm.lab-chat .dm-msg .dm-msg-bubble { font-size: 0.88rem; }
+.lab-chat-lg.lab-chat .dm-msg .dm-msg-bubble { font-size: 1.2rem; }

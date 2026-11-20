@@ -2,7 +2,6 @@
 layout: default
 outline: 28
 tag: 'Many tasks'
-loop: broken
 clicks: 3
 ---
 

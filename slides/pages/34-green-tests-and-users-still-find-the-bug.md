@@ -2,7 +2,6 @@
 layout: default
 outline: 34
 tag: 'Improve it'
-loop: broken
 clicks: 2
 ---
 
