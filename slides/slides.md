@@ -211,6 +211,76 @@ outline: 43
 ---
 
 ---
+src: ./pages/43a-rita-runs-a-frituur.md
+outline: 43a
+---
+
+---
+src: ./pages/43b-what-the-assistant-can-read.md
+outline: 43b
+---
+
+---
+src: ./pages/43c-exercise-1-check-it-by-hand.md
+outline: 43c
+---
+
+---
+src: ./pages/43d-exercise-1-your-turn.md
+outline: 43d
+---
+
+---
+src: ./pages/43e-stuck-on-exercise-1.md
+outline: 43e
+---
+
+---
+src: ./pages/43f-exercise-2-let-code-do-the-checking.md
+outline: 43f
+---
+
+---
+src: ./pages/43g-exercise-2-your-turn.md
+outline: 43g
+---
+
+---
+src: ./pages/43h-stuck-on-exercise-2.md
+outline: 43h
+---
+
+---
+src: ./pages/43i-exercise-3-fix-what-fails-keep-what-works.md
+outline: 43i
+---
+
+---
+src: ./pages/43j-exercise-3-your-turn.md
+outline: 43j
+---
+
+---
+src: ./pages/43k-stuck-on-exercise-3.md
+outline: 43k
+---
+
+---
+src: ./pages/43l-exercise-4-test-what-users-really-ask.md
+outline: 43l
+---
+
+---
+src: ./pages/43m-exercise-4-your-turn.md
+outline: 43m
+---
+
+---
+src: ./pages/43n-stuck-on-exercise-4.md
+outline: 43n
+---
+
+---
 src: ./pages/44-thank-you.md
 outline: 44
 ---

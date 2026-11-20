@@ -18,7 +18,7 @@ Something broke, or you want more: that's how every change starts. And whatever 
 
 [click] And after the fix: is it better or worse, where you aimed and everywhere else? Then the next bug report or the next feature comes in, and you go round again.
 
-[click] Now the point of this slide. You can't answer a single one of these questions by trying the agent a few times. Every answer on this loop is a measurement. That's the design principle of everything that follows: before you change the agent, make sure you can measure it. From now on this loop sits in the corner of the slides, so you can see which question we're answering.
+[click] Now the point of this slide. You can't answer a single one of these questions by trying the agent a few times. Every answer on this loop is a measurement. That's the design principle of everything that follows: before you change the agent, make sure you can measure it.
 -->
 
 <div class="ml4-stage">

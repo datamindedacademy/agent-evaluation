@@ -2,7 +2,6 @@
 layout: default
 outline: 8
 tag: 'One run'
-loop: broken
 clicks: 1
 ---
 
