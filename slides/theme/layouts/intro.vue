@@ -10,9 +10,9 @@ defineProps<{ role?: string; photo?: string }>()
       <div v-if="role" class="dm-intro-role">{{ role }}</div>
     </div>
     <div class="dm-intro-right">
-      <div class="dm-intro-pill dm-intro-pill--a" />
-      <div class="dm-intro-pill dm-intro-pill--b" />
-      <img v-if="photo" :src="photo" class="dm-intro-photo" />
+      <img v-if="photo" :src="photo" alt="" class="dm-intro-pill dm-intro-pill--photo" />
+      <div v-else class="dm-intro-pill dm-intro-pill--a" />
+      <div class="dm-intro-pill dm-intro-pill--b" :class="{ 'dm-intro-pill--b-solid': photo }" />
     </div>
     <DmFooter />
   </div>
@@ -37,9 +37,11 @@ defineProps<{ role?: string; photo?: string }>()
 }
 .dm-intro-pill--a { width: 120px; height: 220px; top: 20%; left: 12%; opacity: 0.9; }
 .dm-intro-pill--b { width: 90px; height: 90px; bottom: 18%; right: 20%; opacity: 0.5; }
-.dm-intro-photo {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: 240px; height: 240px; border-radius: 9999px; object-fit: cover;
-  box-shadow: 0 16px 40px rgba(8, 6, 53, 0.25);
+/* With a photo, the portrait takes the big pill's place and the small circle turns solid violet. */
+.dm-intro-pill--photo {
+  width: 230px; height: 330px; top: 9%; left: 10%;
+  object-fit: cover; object-position: 50% 20%;
+  box-shadow: 0 18px 40px -12px rgba(8, 6, 53, 0.35);
 }
+.dm-intro-pill--b-solid { width: 96px; height: 96px; bottom: 10%; right: 16%; opacity: 1; }
 </style>

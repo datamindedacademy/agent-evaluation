@@ -89,6 +89,22 @@
 - **Linked content**: Parts bin: `01-agent-evaluation.md`.
 - **TODO**: none
 
+## 1a. Who is talking
+
+- **Section**: The question
+- **Title**: Who is talking
+- **Narrative**: I am a senior AI engineer at Dataminded. We build data and AI platforms for companies.
+- **Visual**: Intro layout. The portrait (`public/img/speaker-torso.png`) fills the tall pill and the small circle is solid violet; name, role "Senior AI engineer · Dataminded". One line on what Dataminded does. Nothing else.
+- **Linked content**: slide 1b
+
+## 1b. About me
+
+- **Section**: The question
+- **Title**: About me
+- **Narrative**: A bit of background: I did a master's in AI at KU Leuven, and almost a PhD in neuroscience, also at KU Leuven. [click] Today I use AI for everything: code, slides, video, whatever the job is. [click] A random fact: last month I used 2 billion tokens in Claude Code. I am not super proud of it. [click] And I am from Spain, and that is where I live.
+- **Visual**: A spec sheet: four rows between hairlines, violet small caps label on the left, large type on the right. "Background": Master in AI, *Almost* (violet italic) a PhD in neuroscience, each with "KU Leuven" in grey. "AI for everything": violet-outlined pills code · slides · video, then "whatever the job is". "Random fact": "2,000,000,000" in big violet, under it "Claude Code tokens last month. Not super proud of it." "Home": From Spain, and I live there. The first row shows, the other three one per click.
+- **Linked content**: slide 1a
+
 ## 2. Meet the on-call agent
 
 - **Section**: The question
